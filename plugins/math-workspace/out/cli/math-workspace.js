@@ -3,8 +3,8 @@
 const fs$7 = require("node:fs/promises");
 const path$2 = require("node:path");
 const crypto$1 = require("node:crypto");
-const publication = require("./index-DcNU1SXc.js");
-const documentHistorySources = require("./document-history-sources-LN5AmIT4.js");
+const publication = require("./index-Bgb-rVhp.js");
+const documentHistorySources = require("./document-history-sources-C6UGdgyu.js");
 const oetConverter = require("./oet-converter-BK6U8GSY.js");
 const process$1 = require("node:process");
 function _interopNamespaceDefault(e) {
