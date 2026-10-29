@@ -3,8 +3,8 @@
 const fs$8 = require("node:fs/promises");
 const path$2 = require("node:path");
 const crypto$1 = require("node:crypto");
-const publication = require("./index-CaBM1JT6.js");
-const documentHistorySources = require("./document-history-sources-C4GB1AG6.js");
+const publication = require("./index-BUT7IZH7.js");
+const documentHistorySources = require("./document-history-sources-BeP-aqXT.js");
 const oetConverter = require("./oet-converter-BK6U8GSY.js");
 const process$1 = require("node:process");
 function _interopNamespaceDefault(e) {
@@ -403,7 +403,7 @@ function defaultProjectStateFilePath() {
   return mathWorkspaceStatePath("workspace-projects.json");
 }
 require("node:os");
-const nodeFs$b = require("node:fs");
+const nodeFs$c = require("node:fs");
 const { spawn: spawn$4 } = require("node:child_process");
 const { randomBytes: randomBytes$2 } = require("node:crypto");
 const MAX_RECENT_PROJECTS = 12;
@@ -478,7 +478,7 @@ class ReaderProjectRegistry {
     if (!await this.isFormalProject(resolvedPath)) {
       throw new Error("Selected directory needs .math-workspace/config.json. Run `math-workspace init` in the project first.");
     }
-    const canonicalPath = await nodeFs$b.promises.realpath(resolvedPath);
+    const canonicalPath = await nodeFs$c.promises.realpath(resolvedPath);
     const record2 = {
       rootPath: canonicalPath,
       rootName: path__namespace.basename(canonicalPath),
@@ -492,7 +492,7 @@ class ReaderProjectRegistry {
     return record2;
   }
   async forget(rootPath) {
-    const resolvedPath = await nodeFs$b.promises.realpath(path__namespace.resolve(rootPath)).catch(() => path__namespace.resolve(rootPath));
+    const resolvedPath = await nodeFs$c.promises.realpath(path__namespace.resolve(rootPath)).catch(() => path__namespace.resolve(rootPath));
     await this.updateStored((previous) => previous.filter((item2) => path__namespace.resolve(item2.rootPath) !== resolvedPath));
   }
   async updateStored(update) {
@@ -502,7 +502,7 @@ class ReaderProjectRegistry {
       const temporary = `${this.stateFilePath}.${randomBytes$2(8).toString("hex")}.tmp`;
       try {
         await fs__namespace.writeFile(temporary, JSON.stringify({ version: 1, projects }, null, 2) + "\n", { encoding: "utf8", flag: "wx" });
-        await nodeFs$b.promises.rename(temporary, this.stateFilePath);
+        await nodeFs$c.promises.rename(temporary, this.stateFilePath);
       } finally {
         await fs__namespace.rm(temporary, { force: true });
       }
@@ -1396,7 +1396,7 @@ function requireIgnore() {
 }
 var ignoreExports = requireIgnore();
 const ignore = /* @__PURE__ */ getDefaultExportFromCjs(ignoreExports);
-const nodeFs$a = require("node:fs");
+const nodeFs$b = require("node:fs");
 async function readingDirectoryFilter(root, directory2) {
   const scopes = [];
   const ignored = (entry) => {
@@ -1413,7 +1413,7 @@ async function readingDirectoryFilter(root, directory2) {
     if (ancestor && ignored(ancestor + "/")) throw new Error("This folder is excluded by .gitignore.");
     const file = path__namespace.join(root, ancestor, ".gitignore");
     try {
-      const stat = await nodeFs$a.promises.lstat(file);
+      const stat = await nodeFs$b.promises.lstat(file);
       if (!stat.isFile() || stat.isSymbolicLink()) continue;
       if (stat.size > 1024 * 1024) throw new Error("The .gitignore file exceeds the 1 MiB reading limit.");
       const content = await fs__namespace.readFile(file, "utf8");
@@ -1425,7 +1425,7 @@ async function readingDirectoryFilter(root, directory2) {
   }
   return (name, isDirectory) => !ignored([directory2, name].filter(Boolean).join("/") + (isDirectory ? "/" : ""));
 }
-const nodeFs$9 = require("node:fs");
+const nodeFs$a = require("node:fs");
 const MAX_DOCUMENT_BYTES = 8 * 1024 * 1024;
 class PlainReaderSource {
   constructor(rootPath, initialPagePath) {
@@ -1464,7 +1464,7 @@ class PlainReaderSource {
   }
   async close() {
     this.closed = true;
-    for (const [file, listener] of this.watched) nodeFs$9.unwatchFile(file, listener);
+    for (const [file, listener] of this.watched) nodeFs$a.unwatchFile(file, listener);
     this.watched.clear();
     this.listeners.clear();
   }
@@ -1478,7 +1478,7 @@ class PlainReaderSource {
     let result = this.rootPath;
     for (const part of relative.split("/").filter(Boolean)) {
       result = path__namespace.join(result, part);
-      if ((await nodeFs$9.promises.lstat(result)).isSymbolicLink()) throw new Error("Reading mode cannot follow symbolic links.");
+      if ((await nodeFs$a.promises.lstat(result)).isSymbolicLink()) throw new Error("Reading mode cannot follow symbolic links.");
     }
     const stat = await fs__namespace.stat(result);
     if (directory2 ? !stat.isDirectory() : !stat.isFile()) throw new Error("The reading path is not a regular " + (directory2 ? "folder." : "file."));
@@ -1512,7 +1512,7 @@ class PlainReaderSource {
         });
       };
       this.watched.set(absolute, listener);
-      nodeFs$9.watchFile(absolute, { persistent: false, interval: 600 }, listener);
+      nodeFs$a.watchFile(absolute, { persistent: false, interval: 600 }, listener);
     }
     return this.current();
   }
@@ -1530,7 +1530,7 @@ class PlainReaderSource {
     })) };
   }
 }
-const nodeFs$8 = require("node:fs");
+const nodeFs$9 = require("node:fs");
 async function isMathWorkspaceProject(rootPath) {
   try {
     return (await fs__namespace.stat(path__namespace.join(rootPath, ".math-workspace", "config.json"))).isFile();
@@ -1547,7 +1547,21 @@ async function findMathWorkspaceRoot(startPath) {
     return void 0;
   }
   while (true) {
-    if (await isMathWorkspaceProject(current)) return nodeFs$8.promises.realpath(current);
+    if (await isMathWorkspaceProject(current)) return nodeFs$9.promises.realpath(current);
+    const parent2 = path__namespace.dirname(current);
+    if (parent2 === current) return void 0;
+    current = parent2;
+  }
+}
+const nodeFs$8 = require("node:fs");
+async function findReadingRepositoryRoot(directory2) {
+  let current = directory2;
+  while (true) {
+    try {
+      const marker = path__namespace.join(current, ".git"), stat = await nodeFs$8.promises.lstat(marker);
+      if (stat.isDirectory() || stat.isFile() && stat.size <= 8192 && /^gitdir: [^\r\n]+\r?\n?$/.test(await fs__namespace.readFile(marker, "utf8"))) return current;
+    } catch {
+    }
     const parent2 = path__namespace.dirname(current);
     if (parent2 === current) return void 0;
     current = parent2;
@@ -1557,7 +1571,7 @@ async function resolveReaderTarget(input, readingOnly = false) {
   const selected = await fs__namespace.realpath(path__namespace.resolve(input)), stat = await fs__namespace.stat(selected);
   if (!stat.isDirectory() && (!stat.isFile() || path__namespace.extname(selected).toLowerCase() !== ".md")) throw new Error("Choose a Markdown file or a local folder.");
   const configured = await findMathWorkspaceRoot(selected);
-  const rootPath = configured || (stat.isDirectory() ? selected : path__namespace.dirname(selected));
+  const rootPath = configured || (stat.isDirectory() ? selected : await findReadingRepositoryRoot(path__namespace.dirname(selected)) || path__namespace.dirname(selected));
   const target = {
     rootPath,
     mode: configured && !readingOnly ? "workspace" : "reading",
