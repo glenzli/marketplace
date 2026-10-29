@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 "use strict";
-const fs$7 = require("node:fs/promises");
+const fs$8 = require("node:fs/promises");
 const path$2 = require("node:path");
 const crypto$1 = require("node:crypto");
-const publication = require("./index-Bgb-rVhp.js");
-const documentHistorySources = require("./document-history-sources-C6UGdgyu.js");
+const publication = require("./index-CaBM1JT6.js");
+const documentHistorySources = require("./document-history-sources-C4GB1AG6.js");
 const oetConverter = require("./oet-converter-BK6U8GSY.js");
 const process$1 = require("node:process");
 function _interopNamespaceDefault(e) {
@@ -23,7 +23,7 @@ function _interopNamespaceDefault(e) {
   n.default = e;
   return Object.freeze(n);
 }
-const fs__namespace = /* @__PURE__ */ _interopNamespaceDefault(fs$7);
+const fs__namespace = /* @__PURE__ */ _interopNamespaceDefault(fs$8);
 const path__namespace = /* @__PURE__ */ _interopNamespaceDefault(path$2);
 const crypto__namespace = /* @__PURE__ */ _interopNamespaceDefault(crypto$1);
 function splitFigureCaption(source, knownFigure = false) {
@@ -142,15 +142,15 @@ function noteMarkdownForPdf(source) {
   return lines2.join("\n");
 }
 const path$1 = require("node:path");
-const fs$6 = require("node:fs/promises");
+const fs$7 = require("node:fs/promises");
 async function outputPath(absolute) {
   const root = path$1.parse(absolute).root;
   let current = root;
   for (const component of path$1.relative(root, absolute).split(path$1.sep).filter(Boolean)) {
     current = path$1.join(current, component);
     try {
-      if ((await fs$6.lstat(current)).isSymbolicLink()) {
-        if (process.platform === "darwin" && path$1.dirname(current) === "/" && ["tmp", "var"].includes(component) && await fs$6.realpath(current) === `/private/${component}`) continue;
+      if ((await fs$7.lstat(current)).isSymbolicLink()) {
+        if (process.platform === "darwin" && path$1.dirname(current) === "/" && ["tmp", "var"].includes(component) && await fs$7.realpath(current) === `/private/${component}`) continue;
         throw new Error(`Export output cannot follow symbolic links: ${current}`);
       }
     } catch (error) {
@@ -164,20 +164,20 @@ async function writeMarkdownExport(root, files, manuscripts, resources, protecte
   root = path$1.resolve(root);
   await outputPath(root);
   const key = (name) => path$1.resolve(name).normalize("NFC").toLowerCase();
-  const writes = /* @__PURE__ */ new Map(), protectedPaths = new Set(await Promise.all(protectedSources.map(async (name) => key(await fs$6.realpath(name)))));
+  const writes = /* @__PURE__ */ new Map(), protectedPaths = new Set(await Promise.all(protectedSources.map(async (name) => key(await fs$7.realpath(name)))));
   for (const [name, bytes] of files) {
     const destination = path$1.join(root, name);
     await outputPath(destination);
-    const identity = await fs$6.realpath(destination).catch((error) => {
+    const identity = await fs$7.realpath(destination).catch((error) => {
       if (error.code !== "ENOENT") throw error;
       return destination;
     });
     if (manuscripts.includes(name) && protectedPaths.has(key(identity))) throw new Error(`Export would overwrite a source manuscript: ${destination}`);
     let existing;
     try {
-      const stat = await fs$6.lstat(destination);
+      const stat = await fs$7.lstat(destination);
       if (!stat.isFile()) throw new Error(`Conflicting output path: ${destination}`);
-      existing = await fs$6.readFile(destination);
+      existing = await fs$7.readFile(destination);
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
     }
@@ -186,29 +186,29 @@ async function writeMarkdownExport(root, files, manuscripts, resources, protecte
     writes.set(name, bytes);
   }
   if (!writes.size) return;
-  await fs$6.mkdir(path$1.dirname(root), { recursive: true });
-  const stage = await fs$6.mkdtemp(path$1.join(path$1.dirname(root), ".math-workspace-export-"));
+  await fs$7.mkdir(path$1.dirname(root), { recursive: true });
+  const stage = await fs$7.mkdtemp(path$1.join(path$1.dirname(root), ".math-workspace-export-"));
   const installed = [], backups = /* @__PURE__ */ new Map();
   try {
     for (const [name, bytes] of writes) {
       const staged = path$1.join(stage, "files", name);
-      await fs$6.mkdir(path$1.dirname(staged), { recursive: true });
-      await fs$6.writeFile(staged, bytes, { flag: "wx" });
+      await fs$7.mkdir(path$1.dirname(staged), { recursive: true });
+      await fs$7.writeFile(staged, bytes, { flag: "wx" });
     }
     try {
-      await fs$6.lstat(root);
+      await fs$7.lstat(root);
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
       await outputPath(root);
-      await fs$6.rename(path$1.join(stage, "files"), root);
+      await fs$7.rename(path$1.join(stage, "files"), root);
       return;
     }
     for (const name of [...writes.keys()].sort((a, b) => Number(manuscripts.includes(a)) - Number(manuscripts.includes(b)) || a.localeCompare(b))) {
       const destination = path$1.join(root, name);
       await outputPath(destination);
-      await fs$6.mkdir(path$1.dirname(destination), { recursive: true });
+      await fs$7.mkdir(path$1.dirname(destination), { recursive: true });
       if (resources.has(name)) {
-        const current = await fs$6.readFile(destination).catch((error) => {
+        const current = await fs$7.readFile(destination).catch((error) => {
           if (error.code !== "ENOENT") throw error;
           return void 0;
         });
@@ -216,21 +216,21 @@ async function writeMarkdownExport(root, files, manuscripts, resources, protecte
       }
       try {
         const backup = path$1.join(stage, "previous", name);
-        await fs$6.mkdir(path$1.dirname(backup), { recursive: true });
-        await fs$6.rename(destination, backup);
+        await fs$7.mkdir(path$1.dirname(backup), { recursive: true });
+        await fs$7.rename(destination, backup);
         backups.set(destination, backup);
       } catch (error) {
         if (error.code !== "ENOENT") throw error;
       }
-      await fs$6.rename(path$1.join(stage, "files", name), destination);
+      await fs$7.rename(path$1.join(stage, "files", name), destination);
       installed.push(destination);
     }
   } catch (error) {
-    for (const destination of installed.reverse()) await fs$6.rm(destination, { force: true });
-    for (const [destination, backup] of backups) await fs$6.rename(backup, destination);
+    for (const destination of installed.reverse()) await fs$7.rm(destination, { force: true });
+    for (const [destination, backup] of backups) await fs$7.rename(backup, destination);
     throw error;
   } finally {
-    await fs$6.rm(stage, { recursive: true, force: true });
+    await fs$7.rm(stage, { recursive: true, force: true });
   }
 }
 const FIGURE_CSP = [
@@ -403,14 +403,14 @@ function defaultProjectStateFilePath() {
   return mathWorkspaceStatePath("workspace-projects.json");
 }
 require("node:os");
-const nodeFs$a = require("node:fs");
-const { spawn: spawn$3 } = require("node:child_process");
+const nodeFs$b = require("node:fs");
+const { spawn: spawn$4 } = require("node:child_process");
 const { randomBytes: randomBytes$2 } = require("node:crypto");
 const MAX_RECENT_PROJECTS = 12;
 const pendingUpdates = /* @__PURE__ */ new Map();
 function chooseWith(command, args) {
   return new Promise((resolve2, reject) => {
-    const child = spawn$3(command, args, { stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn$4(command, args, { stdio: ["ignore", "pipe", "pipe"] });
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (chunk) => {
@@ -478,7 +478,7 @@ class ReaderProjectRegistry {
     if (!await this.isFormalProject(resolvedPath)) {
       throw new Error("Selected directory needs .math-workspace/config.json. Run `math-workspace init` in the project first.");
     }
-    const canonicalPath = await nodeFs$a.promises.realpath(resolvedPath);
+    const canonicalPath = await nodeFs$b.promises.realpath(resolvedPath);
     const record2 = {
       rootPath: canonicalPath,
       rootName: path__namespace.basename(canonicalPath),
@@ -492,7 +492,7 @@ class ReaderProjectRegistry {
     return record2;
   }
   async forget(rootPath) {
-    const resolvedPath = await nodeFs$a.promises.realpath(path__namespace.resolve(rootPath)).catch(() => path__namespace.resolve(rootPath));
+    const resolvedPath = await nodeFs$b.promises.realpath(path__namespace.resolve(rootPath)).catch(() => path__namespace.resolve(rootPath));
     await this.updateStored((previous) => previous.filter((item2) => path__namespace.resolve(item2.rootPath) !== resolvedPath));
   }
   async updateStored(update) {
@@ -502,7 +502,7 @@ class ReaderProjectRegistry {
       const temporary = `${this.stateFilePath}.${randomBytes$2(8).toString("hex")}.tmp`;
       try {
         await fs__namespace.writeFile(temporary, JSON.stringify({ version: 1, projects }, null, 2) + "\n", { encoding: "utf8", flag: "wx" });
-        await nodeFs$a.promises.rename(temporary, this.stateFilePath);
+        await nodeFs$b.promises.rename(temporary, this.stateFilePath);
       } finally {
         await fs__namespace.rm(temporary, { force: true });
       }
@@ -537,6 +537,893 @@ class ReaderProjectRegistry {
       return [];
     }
   }
+}
+function getDefaultExportFromCjs(x) {
+  return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, "default") ? x["default"] : x;
+}
+var ignore$1 = { exports: {} };
+var hasRequiredIgnore;
+function requireIgnore() {
+  if (hasRequiredIgnore) return ignore$1.exports;
+  hasRequiredIgnore = 1;
+  (function(module) {
+    function makeArray(subject) {
+      return Array.isArray(subject) ? subject : [subject];
+    }
+    const UNDEFINED = void 0;
+    const EMPTY = "";
+    const SPACE = " ";
+    const ESCAPE = "\\";
+    const REGEX_LITERAL_SPECIAL = /[.*+?()[\]{}^$|\\/]/;
+    const BOM = "\uFEFF";
+    const REGEX_INVALID_TRAILING_BACKSLASH = /(?:[^\\]|^)\\$/;
+    const REGEX_ANCHORED_GLOBSTAR = /^\/\*{2,}$/;
+    const REGEX_REPLACE_LEADING_EXCAPED_EXCLAMATION = /^\\!/;
+    const REGEX_REPLACE_LEADING_EXCAPED_HASH = /^\\#/;
+    const REGEX_SPLITALL_CRLF = /\r?\n/g;
+    const DOUBLE_SLASH = "//";
+    const SLASH_CODE = 47;
+    const DOT_CODE = 46;
+    const SLASH = "/";
+    let TMP_KEY_IGNORE = "node-ignore";
+    if (typeof Symbol !== "undefined") {
+      TMP_KEY_IGNORE = Symbol.for("node-ignore");
+    }
+    const KEY_IGNORE = TMP_KEY_IGNORE;
+    const define = (object2, key, value) => {
+      Object.defineProperty(object2, key, { value });
+      return value;
+    };
+    const RETURN_FALSE = () => false;
+    const POSIX_CLASSES = {
+      alnum: "0-9A-Za-z",
+      alpha: "A-Za-z",
+      blank: " \\t",
+      cntrl: "\\x00-\\x1f\\x7f",
+      digit: "0-9",
+      graph: "!-.0-~",
+      lower: "a-z",
+      print: " -.0-~",
+      punct: "!-.:-@\\[-`{-~",
+      // git's `sane-ctype.h` classifies \v and \f as control, not space,
+      //   unlike C's `isspace`
+      space: " \\t\\n\\r",
+      upper: "A-Z",
+      xdigit: "0-9A-Fa-f"
+    };
+    const CLASS_MEMBERS_TO_ESCAPE = "\\]^-[";
+    const escapeMember = (char) => CLASS_MEMBERS_TO_ESCAPE.indexOf(char) < 0 ? char : ESCAPE + char;
+    const NON_SLASH = "(?!\\/)";
+    const classSource = (negated, body) => {
+      if (negated) {
+        return `[^\\/${body}]`;
+      }
+      const source = `[${body}]`;
+      return new RegExp(source).test("/") ? NON_SLASH + source : source;
+    };
+    const scanBracket = (pattern2, start) => {
+      const { length } = pattern2;
+      let index = start + 1;
+      let negated = EMPTY;
+      const lead = pattern2[index];
+      if (lead === "!" || lead === "^") {
+        negated = "^";
+        index++;
+      }
+      let body = EMPTY;
+      let prev = EMPTY;
+      for (; ; ) {
+        const char = pattern2[index];
+        if (char === UNDEFINED) {
+          return null;
+        }
+        if (char === ESCAPE) {
+          const escaped = pattern2[index + 1];
+          if (escaped === UNDEFINED) {
+            return null;
+          }
+          body += escapeMember(escaped);
+          prev = escaped;
+          index++;
+        } else if (char === "-" && prev && index + 1 < length && pattern2[index + 1] !== "]") {
+          index++;
+          let to = pattern2[index];
+          if (to === ESCAPE) {
+            to = pattern2[index += 1];
+          }
+          if (prev <= to) {
+            body += `-${escapeMember(to)}`;
+          }
+          prev = EMPTY;
+        } else if (char === "[" && pattern2[index + 1] === ":") {
+          const nameStart = index + 2;
+          let end = nameStart;
+          while (end < length && pattern2[end] !== "]") {
+            end++;
+          }
+          if (end === length) {
+            return null;
+          }
+          if (end > nameStart && pattern2[end - 1] === ":") {
+            const name = pattern2.slice(nameStart, end - 1);
+            if (!Object.prototype.hasOwnProperty.call(POSIX_CLASSES, name)) {
+              return null;
+            }
+            body += POSIX_CLASSES[name];
+            prev = EMPTY;
+            index = end;
+          } else {
+            body += escapeMember("[");
+            prev = "[";
+            index = nameStart - 2;
+          }
+        } else {
+          body += escapeMember(char);
+          prev = char;
+        }
+        index++;
+        if (pattern2[index] === "]") {
+          return {
+            end: index,
+            source: classSource(negated, body)
+          };
+        }
+      }
+    };
+    const NEVER_MATCH = "[]";
+    const PLACEHOLDER = "\0";
+    const REGEX_RESTORE_PLACEHOLDER = new RegExp(
+      `${PLACEHOLDER}(\\d+)${PLACEHOLDER}`,
+      "g"
+    );
+    const TRAILING_WILDCARD = "";
+    const TRAILING_DOUBLESTAR = "";
+    const isReserved = (char) => char === PLACEHOLDER || char === TRAILING_WILDCARD || char === TRAILING_DOUBLESTAR;
+    const extractBrackets = (pattern2) => {
+      const sources = [];
+      const hold = (source) => `${PLACEHOLDER}${sources.push(source) - 1}${PLACEHOLDER}`;
+      const { length } = pattern2;
+      let out = EMPTY;
+      let index = 0;
+      while (index < length) {
+        const char = pattern2[index];
+        if (char === ESCAPE) {
+          const escaped = pattern2[index + 1];
+          if (escaped === UNDEFINED || escaped === SLASH && index + 2 === length) {
+            out += hold(NEVER_MATCH);
+          } else if (escaped === "*" || escaped === "[" || escaped === SPACE) {
+            out += pattern2.slice(index, index + 2);
+          } else {
+            out += hold(
+              REGEX_LITERAL_SPECIAL.test(escaped) ? ESCAPE + escaped : isReserved(escaped) ? `[${escaped}]` : escaped
+            );
+          }
+          index += 2;
+        } else if (isReserved(char)) {
+          out += hold(`[${char}]`);
+          index++;
+        } else if (char === "[") {
+          const scanned = scanBracket(pattern2, index);
+          if (scanned === null) {
+            out += hold(NEVER_MATCH);
+            index = length;
+          } else {
+            out += hold(scanned.source);
+            index = scanned.end + 1;
+          }
+        } else {
+          out += char;
+          index++;
+        }
+      }
+      return {
+        source: out,
+        sources
+      };
+    };
+    const DIRECT = null;
+    const REGEX_INNER_SLASH = /\/(?!$)/;
+    const REPLACERS = [
+      // Replace (\ ) with ' '
+      // Only a space: an escaped tab or other whitespace is already a literal by
+      //   the time it reaches here, and a bare tab must be left as one, not turned
+      //   into a space.
+      // (\ ) -> ' '
+      // (\\ ) -> '\\ '
+      // (\\\ ) -> '\\ '
+      [
+        // A run of backslashes is taken whole, from its first one, so no match
+        //   ever starts again inside it -- `(\\+?) ` did, which made a long run
+        //   quadratic.
+        /(\\+)( ?)/g,
+        (_, run, space) => space ? run.slice(0, run.length - run.length % 2) + SPACE : run,
+        ESCAPE + SPACE
+      ],
+      // git's wildmatch() reads a run of two or more asterisks as one globstar
+      //   whenever the run fills a path segment: it starts the pattern or follows
+      //   a `/`, and it ends the pattern or comes before a `/`. A run of two is
+      //   already `**`; a longer one is folded into `**` here, so the steps
+      //   below only ever have to know `**`.
+      // `***/foo` -> `**/foo`, `a/***/b` -> `a/**/b`, `a/***` -> `a/**`
+      // git also takes a run beside a literal prefix (`a***/b`) or beside an
+      //   escaped slash (`***\/b`) as a globstar, and this does not; the README
+      //   lists both, under "A run of asterisks".
+      [
+        /(^|\/)\*{3,}(?=\/|$)/g,
+        (_, start) => `${start}**`,
+        "*"
+      ],
+      // Escape metacharacters
+      // which is written down by users but means special for regular expressions.
+      // > There are 12 characters with special meanings:
+      // > - the backslash \,
+      // > - the caret ^,
+      // > - the dollar sign $,
+      // > - the period or dot .,
+      // > - the vertical bar or pipe symbol |,
+      // > - the question mark ?,
+      // > - the asterisk or star *,
+      // > - the plus sign +,
+      // > - the opening parenthesis (,
+      // > - the closing parenthesis ),
+      // > - and the opening square bracket [,
+      // > - the opening curly brace {,
+      // > These special characters are often called "metacharacters".
+      [
+        /[\\$.|*+(){^]/g,
+        (match) => `\\${match}`
+      ],
+      [
+        // > a question mark (?) matches a single character
+        /(?!\\)\?/g,
+        () => "[^/]",
+        "?"
+      ],
+      // leading slash
+      [
+        // > A leading slash matches the beginning of the pathname.
+        // > For example, "/*.c" matches "cat-file.c" but not "mozilla-sha1/sha1.c".
+        // A leading slash matches the beginning of the pathname
+        /^\//,
+        () => "^",
+        SLASH
+      ],
+      // replace special metacharacter slash after the leading slash
+      [
+        /\//g,
+        () => "\\/",
+        SLASH
+      ],
+      [
+        // > A leading "**" followed by a slash means match in all directories.
+        // > For example, "**/foo" matches file or directory "foo" anywhere,
+        // > the same as pattern "foo".
+        // > "**/foo/bar" matches file or directory "bar" anywhere that is directly
+        // >   under directory "foo".
+        // Notice that the '*'s have been replaced as '\\*'
+        /^\^*(?:\\\*\\\*\\\/)+/,
+        // '**/foo' <-> 'foo'
+        () => "^(?:.*\\/)?",
+        "*"
+      ],
+      // starting
+      [
+        // there will be no leading '/'
+        //   (which has been replaced by section "leading slash")
+        // If starts with '**', adding a '^' to the regular expression also works
+        DIRECT,
+        (source, pattern2) => {
+          if (!source || source[0] === "^") {
+            return source;
+          }
+          const anchor = !REGEX_INNER_SLASH.test(pattern2) ? "(?:^|\\/)" : "^";
+          return anchor + source;
+        }
+      ],
+      // two globstars
+      [
+        // Use lookahead assertions so that we could match more than one `'/**'`
+        /\\\/\\\*\\\*(?=\\\/|$)/g,
+        // Zero, one or several directories
+        // should not use '*', or it will be replaced by the next replacer
+        // Check if it is not the last `'/**'`
+        (_, index, str) => index + 6 < str.length ? str.slice(index + 6) === "\\/" ? "(?:\\/[^\\/]+)+" : "(?:\\/[^\\/]+)*" : `\\/${TRAILING_DOUBLESTAR}`,
+        "*"
+      ],
+      // normal intermediate wildcards
+      [
+        // Never replace escaped '*'
+        // ignore rule '\*' will match the path '*'
+        // 'abc.*/' -> go
+        // 'abc.*'  -> skip this rule,
+        //    coz trailing single wildcard will be handed by [trailing wildcard]
+        /(^|[^\\]+)(\\\*)+(?=.+)/g,
+        // '*.js' matches '.js'
+        // '*.js' doesn't match 'abc'
+        (_, p1, p2) => {
+          const unescaped = p2.replace(/\\\*/g, "[^\\/]*");
+          return p1 + unescaped;
+        },
+        "*"
+      ],
+      // trailing wildcard, held apart from a literal star
+      [
+        // The step above leaves a trailing `*` alone, so a single `\*` is all that
+        //   can be left at the end here, and what stands in front of it says which
+        //   kind it is. A wildcard arrives as the escaper wrote it, `\*` with
+        //   nothing before it; a literal arrives as the user's own escape, which
+        //   the escaper doubled, and then the star's own -- `\\` and then `\*`.
+        //   There is no third case: every backslash still reaching the chain is
+        //   one `\*`, `\[` or `\ ` carries itself, and each is followed by its
+        //   own character, so a longer run can never form. This runs while the
+        //   two are still distinct, before the unescape steps below collapse the
+        //   literal onto the very `\*` a wildcard leaves behind.
+        /(^|[^\\])((?:\\\\)*)\\\*$/,
+        (match, p1, p2) => p2 === EMPTY ? p1 + TRAILING_WILDCARD : match,
+        "*"
+      ],
+      [
+        // unescape, revert step 3 except for back slash
+        // For example, if a user escape a '\\*',
+        // after step 3, the result will be '\\\\\\*'
+        /\\\\\\(?=[$.|*+(){^])/g,
+        () => ESCAPE,
+        ESCAPE + ESCAPE
+      ],
+      [
+        // '\\\\' -> '\\'
+        /\\\\/g,
+        () => ESCAPE,
+        ESCAPE + ESCAPE
+      ],
+      [
+        // Every real bracket expression -- POSIX classes included -- has already
+        //   been held aside by `extractBrackets`, so the only `[` left in the
+        //   pattern is an escaped, literal one.
+        // A backslash could only stand at the end of the range if it quoted the
+        //   `]`, and `\]` is held aside long before this.
+        /\\\[([^\]/]*?)($|\])/g,
+        // '\\[bar]' -> '\\\\[bar]'
+        (match, range, close) => `\\[${range}${close}`,
+        "["
+      ],
+      // ending
+      [
+        // 'js' will not match 'js.'
+        // 'ab' will not match 'abc'
+        DIRECT,
+        // WTF!
+        // https://git-scm.com/docs/gitignore
+        // changes in [2.22.1](https://git-scm.com/docs/gitignore/2.22.1)
+        // which re-fixes #24, #38
+        // > If there is a separator at the end of the pattern then the pattern
+        // > will only match directories, otherwise the pattern can match both
+        // > files and directories.
+        // 'js*' will not match 'a.js'
+        // 'js/' will not match 'a.js'
+        // 'js' will match 'a.js' and 'a.js/'
+        (source) => {
+          const last = source[source.length - 1];
+          if (!last || last === TRAILING_WILDCARD || last === TRAILING_DOUBLESTAR) {
+            return source;
+          }
+          return last === SLASH ? `${source}$` : `${source}(?=$|\\/$)`;
+        }
+      ]
+    ];
+    const REGEX_REPLACE_TRAILING_WILDCARD = /(^|\\\/)?\uE000$/;
+    const MODE_IGNORE = "regex";
+    const MODE_CHECK_IGNORE = "checkRegex";
+    const UNDERSCORE = "_";
+    const replaceTrailingWildcard = (_, p1) => {
+      const prefix = p1 ? `${p1}[^/]+` : "[^/]*";
+      return `${prefix}(?=$|\\/$)`;
+    };
+    const REGEX_REPLACE_TRAILING_DOUBLESTAR = /\uE001$/;
+    const replaceTrailingDoublestar = () => ".+(?=$|\\/$)";
+    const WILDCARD = "[^\\/]*";
+    const separatorAfter = (run, at) => {
+      let separator = EMPTY;
+      for (let index = at + 1; index < run.length && !run[index].wildcard; index++) {
+        separator += run[index].single;
+      }
+      return separator;
+    };
+    const pinWildcards = (source) => {
+      if (source.indexOf(WILDCARD) < 0) {
+        return source;
+      }
+      const tokens = [];
+      const { length } = source;
+      let index = 0;
+      while (index < length) {
+        const char = source[index];
+        if (source.startsWith(WILDCARD, index)) {
+          tokens.push({ wildcard: true });
+          index += WILDCARD.length;
+        } else if (char === "[") {
+          let end = index + 1;
+          if (source[end] === "^") {
+            end++;
+          }
+          if (source[end] === "]") {
+            end++;
+          }
+          while (end < length && source[end] !== "]") {
+            end += source[end] === ESCAPE ? 2 : 1;
+          }
+          end++;
+          tokens.push({ single: source.slice(index, end) });
+          index = end;
+        } else if (char === ESCAPE) {
+          tokens.push({ single: source.slice(index, index + 2) });
+          index += 2;
+        } else if (char === "(") {
+          let depth = 0;
+          let end = index;
+          do {
+            if (source[end] === ESCAPE) {
+              end++;
+            } else if (source[end] === "(") {
+              depth++;
+            } else if (source[end] === ")") {
+              depth--;
+            }
+            end++;
+          } while (end < length && depth > 0);
+          if ("*+?".indexOf(source[end]) >= 0) {
+            end++;
+          }
+          tokens.push({ boundary: source.slice(index, end) });
+          index = end;
+        } else if (char === "^" || char === "$") {
+          tokens.push({ boundary: char });
+          index++;
+        } else {
+          tokens.push({ single: char });
+          index++;
+        }
+      }
+      let out = EMPTY;
+      let run = [];
+      const flush = () => {
+        let lastWildcard;
+        run.forEach((token, at) => {
+          if (token.wildcard) {
+            lastWildcard = at;
+          }
+        });
+        run.forEach((token, at) => {
+          if (!token.wildcard) {
+            out += token.single;
+            return;
+          }
+          out += at === lastWildcard ? WILDCARD : `(?:(?!${separatorAfter(run, at)})[^\\/])*`;
+        });
+        run = [];
+      };
+      tokens.forEach((token) => {
+        if (token.boundary === void 0) {
+          run.push(token);
+          return;
+        }
+        flush();
+        out += token.boundary;
+      });
+      flush();
+      return out;
+    };
+    const makeRegexPrefix = (pattern2) => {
+      if (REGEX_ANCHORED_GLOBSTAR.test(pattern2)) {
+        pattern2 = "**";
+      }
+      const { source, sources } = extractBrackets(pattern2);
+      const replaced = REPLACERS.reduce(
+        // A pass whose matcher finds nothing hands back the very string it was
+        //   given, so asking first costs a search and saves a rewrite. Ten of the
+        //   fifteen passes never fire for a typical .gitignore line, and between
+        //   them they were 45% of this chain.
+        (prev, [matcher, replacer, required2]) => {
+          if (matcher === DIRECT) {
+            return replacer(prev, pattern2);
+          }
+          if (required2 !== UNDEFINED && prev.indexOf(required2) < 0) {
+            return prev;
+          }
+          return matcher.test(prev) ? prev.replace(matcher, replacer.bind(pattern2)) : prev;
+        },
+        source
+      );
+      return sources.length ? replaced.replace(
+        REGEX_RESTORE_PLACEHOLDER,
+        (match, index) => sources[index]
+      ) : replaced;
+    };
+    const checkSourceOf = (body, prefix) => {
+      if (body[body.length - 1] === SLASH) {
+        prefix = makeRegexPrefix(body.slice(0, -1));
+      }
+      const head = prefix.slice(0, -1);
+      const last = prefix[prefix.length - 1];
+      return last === TRAILING_WILDCARD ? `${head}$` : last === TRAILING_DOUBLESTAR ? `${head}.*$` : NEVER_MATCH;
+    };
+    const matchesBasename = (body) => {
+      const index = body.indexOf(SLASH);
+      return index < 0 || index === body.length - 1;
+    };
+    const basenameOf = (path2) => {
+      const end = path2.length - 1;
+      const index = path2.lastIndexOf(
+        SLASH,
+        path2[end] === SLASH ? end - 1 : end
+      );
+      return index < 0 ? path2 : path2.slice(index + 1);
+    };
+    const parentOf = (path2) => {
+      if (path2.charCodeAt(0) === SLASH_CODE || path2.indexOf(DOUBLE_SLASH) >= 0) {
+        const slices = path2.split(SLASH).filter(Boolean);
+        slices.pop();
+        return slices.length ? slices.join(SLASH) + SLASH : EMPTY;
+      }
+      const end = path2.length - 1;
+      const cut = path2.lastIndexOf(
+        SLASH,
+        path2.charCodeAt(end) === SLASH_CODE ? end - 1 : end
+      );
+      return cut < 0 ? EMPTY : path2.slice(0, cut + 1);
+    };
+    const isString = (subject) => typeof subject === "string";
+    const checkPattern = (pattern2) => pattern2 && isString(pattern2) && !REGEX_INVALID_TRAILING_BACKSLASH.test(pattern2);
+    const splitPattern = (pattern2) => pattern2.split(REGEX_SPLITALL_CRLF).filter(Boolean);
+    class IgnoreRule {
+      constructor(pattern2, mark, body, ignoreCase, negative, prefix) {
+        this.pattern = pattern2;
+        this.mark = mark;
+        this.negative = negative;
+        define(this, "body", body);
+        define(this, "ignoreCase", ignoreCase);
+        define(this, "regexPrefix", prefix);
+      }
+      // Worked out on first use and kept behind an own property, the way `regex`
+      //   caches itself in `_regex`. Deciding it in the constructor instead would
+      //   add a fourth `defineProperty` to every rule ever built, which cost 4% of
+      //   every compile -- including the compiles of rules that are never matched
+      //   against anything.
+      get _basenameOnly() {
+        return define(this, "_basenameOnly", matchesBasename(this.body));
+      }
+      get regex() {
+        const key = UNDERSCORE + MODE_IGNORE;
+        if (this[key]) {
+          return this[key];
+        }
+        return this._make(MODE_IGNORE, key);
+      }
+      get checkRegex() {
+        const key = UNDERSCORE + MODE_CHECK_IGNORE;
+        if (this[key]) {
+          return this[key];
+        }
+        return this._make(MODE_CHECK_IGNORE, key);
+      }
+      _make(mode, key) {
+        const str = pinWildcards(
+          mode === MODE_IGNORE ? this.regexPrefix.replace(REGEX_REPLACE_TRAILING_WILDCARD, replaceTrailingWildcard).replace(REGEX_REPLACE_TRAILING_DOUBLESTAR, replaceTrailingDoublestar) : checkSourceOf(this.body, this.regexPrefix)
+        );
+        const regex = this.ignoreCase ? new RegExp(str, "i") : new RegExp(str);
+        return define(this, key, regex);
+      }
+    }
+    const isLineEnd = (char) => char === "\r" || char === "\n";
+    const trimEnd = (body) => {
+      let end = body.length;
+      while (end && isLineEnd(body[end - 1])) {
+        end--;
+      }
+      const lineEnd = end;
+      while (end && body[end - 1] === SPACE) {
+        end--;
+      }
+      if (end === lineEnd) {
+        return body.slice(0, end);
+      }
+      let backslashes = 0;
+      while (backslashes < end && body[end - backslashes - 1] === ESCAPE) {
+        backslashes++;
+      }
+      return backslashes % 2 ? body.slice(0, end - 1) + SPACE : body.slice(0, end);
+    };
+    const createRule = ({
+      pattern: pattern2,
+      mark
+    }, ignoreCase) => {
+      let body = pattern2[0] === BOM ? pattern2.slice(1) : pattern2;
+      if (body[0] === "#") {
+        return;
+      }
+      let negative = false;
+      if (body[0] === "!") {
+        negative = true;
+        body = body.slice(1);
+      }
+      const last = body[body.length - 1];
+      if (last === SPACE || last === "\r" || last === "\n") {
+        body = trimEnd(body);
+      }
+      if (!body) {
+        return;
+      }
+      body = body.replace(REGEX_REPLACE_LEADING_EXCAPED_EXCLAMATION, "!").replace(REGEX_REPLACE_LEADING_EXCAPED_HASH, "#");
+      const regexPrefix = makeRegexPrefix(body);
+      return new IgnoreRule(
+        pattern2,
+        mark,
+        body,
+        ignoreCase,
+        negative,
+        regexPrefix
+      );
+    };
+    class RuleManager {
+      constructor(ignoreCase) {
+        this._ignoreCase = ignoreCase;
+        this._rules = [];
+        this._basenameCount = 0;
+      }
+      _add(pattern2) {
+        if (pattern2 && pattern2[KEY_IGNORE]) {
+          this._rules = this._rules.concat(pattern2._rules._rules);
+          this._basenameCount += pattern2._rules._basenameCount;
+          this._added = true;
+          return;
+        }
+        if (isString(pattern2)) {
+          pattern2 = {
+            pattern: pattern2
+          };
+        }
+        const rule = checkPattern(pattern2.pattern) && createRule(pattern2, this._ignoreCase);
+        if (rule) {
+          this._added = true;
+          this._rules.push(rule);
+          if (matchesBasename(rule.body)) {
+            this._basenameCount++;
+          }
+        }
+      }
+      // @param {Array<string> | string | Ignore} pattern
+      add(pattern2) {
+        this._added = false;
+        makeArray(
+          isString(pattern2) ? splitPattern(pattern2) : pattern2
+        ).forEach(this._add, this);
+        if (this._added) {
+          this._literalRules = UNDEFINED;
+        }
+        return this._added;
+      }
+      // Match the literal 'abc/' for `checkIgnore`, last rule wins. Only a rule
+      //   ending in a wildcard can match it (see `checkSourceOf`), so the rest
+      //   are left out once, rather than tested or compiled for every path.
+      testLiteral(path2) {
+        const rules2 = this._literalRules || (this._literalRules = this._rules.filter(
+          ({ body }) => body[body.length - (body[body.length - 1] === SLASH ? 2 : 1)] === "*"
+        ));
+        let ignored = false;
+        let unignored = false;
+        let matchedRule;
+        for (let index = rules2.length - 1; index >= 0; index--) {
+          const rule = rules2[index];
+          if (rule.checkRegex.test(path2)) {
+            ignored = !rule.negative;
+            unignored = rule.negative;
+            matchedRule = rule.negative ? UNDEFINED : rule;
+            break;
+          }
+        }
+        const ret = {
+          ignored,
+          unignored
+        };
+        if (matchedRule) {
+          ret.rule = matchedRule;
+        }
+        return ret;
+      }
+      // Test one single path without recursively checking parent directories
+      //
+      // - mode `string` either `MODE_IGNORE` or `MODE_CHECK_IGNORE`
+      // @returns {TestResult}
+      test(path2, mode) {
+        const rules2 = this._rules;
+        const { length } = rules2;
+        const shortcut = this._basenameCount * 2 >= length;
+        const basename = shortcut ? basenameOf(path2) : path2;
+        for (let index = length - 1; index >= 0; index--) {
+          const rule = rules2[index];
+          if (rule[mode].test(
+            shortcut && rule._basenameOnly ? basename : path2
+          )) {
+            const { negative } = rule;
+            const ret = {
+              ignored: !negative,
+              unignored: negative
+            };
+            if (!negative) {
+              ret.rule = rule;
+            }
+            return ret;
+          }
+        }
+        return {
+          ignored: false,
+          unignored: false
+        };
+      }
+    }
+    const throwError = (message, Ctor) => {
+      throw new Ctor(message);
+    };
+    const checkPath = (path2, originalPath, doThrow) => {
+      if (!isString(path2)) {
+        return doThrow(
+          `path must be a string, but got \`${originalPath}\``,
+          TypeError
+        );
+      }
+      if (!path2) {
+        return doThrow(`path must not be empty`, TypeError);
+      }
+      if (checkPath.isNotRelative(path2)) {
+        const r = "`path.relative()`d";
+        return doThrow(
+          `path should be a ${r} string, but got "${originalPath}"`,
+          RangeError
+        );
+      }
+      return true;
+    };
+    const isNotRelative = (path2) => {
+      const first = path2.charCodeAt(0);
+      if (first === SLASH_CODE) {
+        return true;
+      }
+      if (first !== DOT_CODE) {
+        return false;
+      }
+      if (path2.length === 1) {
+        return true;
+      }
+      const second = path2.charCodeAt(1);
+      if (second === SLASH_CODE) {
+        return true;
+      }
+      if (second !== DOT_CODE) {
+        return false;
+      }
+      return path2.length === 2 || path2.charCodeAt(2) === SLASH_CODE;
+    };
+    checkPath.isNotRelative = isNotRelative;
+    checkPath.convert = (p) => p;
+    class Ignore {
+      constructor({
+        ignorecase = true,
+        ignoreCase = ignorecase,
+        allowRelativePaths = false
+      } = {}) {
+        define(this, KEY_IGNORE, true);
+        this._rules = new RuleManager(ignoreCase);
+        this._strictPathCheck = !allowRelativePaths;
+        this._initCache();
+      }
+      _initCache() {
+        this._ignoreCache = /* @__PURE__ */ Object.create(null);
+        this._testCache = /* @__PURE__ */ Object.create(null);
+      }
+      add(pattern2) {
+        if (this._rules.add(pattern2)) {
+          this._initCache();
+        }
+        return this;
+      }
+      // legacy
+      addPattern(pattern2) {
+        return this.add(pattern2);
+      }
+      // @returns {TestResult}
+      _test(originalPath, cache2) {
+        const path2 = originalPath && checkPath.convert(originalPath);
+        checkPath(
+          path2,
+          originalPath,
+          this._strictPathCheck ? throwError : RETURN_FALSE
+        );
+        return this._t(path2, cache2);
+      }
+      checkIgnore(path2) {
+        if (path2.charCodeAt(path2.length - 1) !== SLASH_CODE) {
+          return this.test(path2);
+        }
+        const dir = this._t(path2, this._testCache);
+        if (dir.ignored) {
+          return dir;
+        }
+        const literal2 = this._rules.testLiteral(path2);
+        return literal2.ignored || literal2.unignored ? literal2 : dir;
+      }
+      _t(path2, cache2) {
+        if (path2 in cache2) {
+          return cache2[path2];
+        }
+        const parentPath = parentOf(path2);
+        const parent2 = parentPath ? this._t(parentPath, cache2) : UNDEFINED;
+        return cache2[path2] = parent2 && parent2.ignored ? parent2 : this._rules.test(path2, MODE_IGNORE);
+      }
+      ignores(path2) {
+        return this._test(path2, this._ignoreCache).ignored;
+      }
+      createFilter() {
+        return (path2) => !this.ignores(path2);
+      }
+      filter(paths) {
+        return makeArray(paths).filter(this.createFilter());
+      }
+      // @returns {TestResult}
+      test(path2) {
+        return this._test(path2, this._testCache);
+      }
+    }
+    const factory = (options) => new Ignore(options);
+    const isPathValid = (path2) => checkPath(path2 && checkPath.convert(path2), path2, RETURN_FALSE);
+    const setupWindows = () => {
+      const makePosix = (str) => /^\\\\\?\\/.test(str) || /["<>|\u0000-\u001F]+/u.test(str) ? str : str.replace(/\\/g, "/");
+      checkPath.convert = makePosix;
+      const REGEX_TEST_WINDOWS_PATH_ABSOLUTE = /^[a-z]:\//i;
+      checkPath.isNotRelative = (path2) => REGEX_TEST_WINDOWS_PATH_ABSOLUTE.test(path2) || isNotRelative(path2);
+    };
+    if (
+      // Detect `process` so that it can run in browsers.
+      typeof process !== "undefined" && process.platform === "win32"
+    ) {
+      setupWindows();
+    }
+    module.exports = factory;
+    factory.default = factory;
+    module.exports.isPathValid = isPathValid;
+    define(module.exports, Symbol.for("setupWindows"), setupWindows);
+  })(ignore$1);
+  return ignore$1.exports;
+}
+var ignoreExports = requireIgnore();
+const ignore = /* @__PURE__ */ getDefaultExportFromCjs(ignoreExports);
+const nodeFs$a = require("node:fs");
+async function readingDirectoryFilter(root, directory2) {
+  const scopes = [];
+  const ignored = (entry) => {
+    let excluded = false;
+    for (const scope2 of scopes) {
+      const result = scope2.rules.test(entry.slice(scope2.prefix.length));
+      if (result.ignored || result.unignored) excluded = result.ignored;
+    }
+    return excluded;
+  };
+  const parts = directory2.split("/").filter(Boolean);
+  for (let depth = 0; depth <= parts.length; depth++) {
+    const ancestor = parts.slice(0, depth).join("/");
+    if (ancestor && ignored(ancestor + "/")) throw new Error("This folder is excluded by .gitignore.");
+    const file = path__namespace.join(root, ancestor, ".gitignore");
+    try {
+      const stat = await nodeFs$a.promises.lstat(file);
+      if (!stat.isFile() || stat.isSymbolicLink()) continue;
+      if (stat.size > 1024 * 1024) throw new Error("The .gitignore file exceeds the 1 MiB reading limit.");
+      const content = await fs__namespace.readFile(file, "utf8");
+      if (Buffer.byteLength(content) > 1024 * 1024) throw new Error("The .gitignore file exceeds the 1 MiB reading limit.");
+      scopes.push({ prefix: ancestor ? ancestor + "/" : "", rules: ignore({ ignorecase: false }).add(content) });
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+  }
+  return (name, isDirectory) => !ignored([directory2, name].filter(Boolean).join("/") + (isDirectory ? "/" : ""));
 }
 const nodeFs$9 = require("node:fs");
 const MAX_DOCUMENT_BYTES = 8 * 1024 * 1024;
@@ -630,8 +1517,11 @@ class PlainReaderSource {
     return this.current();
   }
   async directory(relative = "") {
+    if (relative.split("/").some((part) => part.startsWith(".") || ["node_modules", "out", "dist"].includes(part))) throw new Error("This folder is hidden in reading mode.");
     const folder = await this.safePath(relative, true), entries = await fs__namespace.readdir(folder, { withFileTypes: true });
-    const visible = entries.filter((item2) => !item2.name.startsWith(".") && item2.name !== "node_modules" && item2.name !== "out" && item2.name !== "dist" && (item2.isDirectory() || item2.isFile() && item2.name.toLowerCase().endsWith(".md")));
+    relative = path__namespace.relative(this.rootPath, folder).split(path__namespace.sep).join("/");
+    const included = await readingDirectoryFilter(this.rootPath, relative);
+    const visible = entries.filter((item2) => !item2.name.startsWith(".") && item2.name !== "node_modules" && item2.name !== "out" && item2.name !== "dist" && (item2.isDirectory() || item2.isFile() && item2.name.toLowerCase().endsWith(".md")) && included(item2.name, item2.isDirectory()));
     if (visible.length > 500) throw new Error("This folder has more than 500 reading entries. Choose a smaller folder.");
     return { directory: relative, entries: visible.sort((a, b) => Number(b.isDirectory()) - Number(a.isDirectory()) || a.name.localeCompare(b.name)).map((item2) => ({
       path: [relative, item2.name].filter(Boolean).join("/"),
@@ -888,7 +1778,7 @@ class PublicationReaderApi {
     return job;
   }
 }
-const fs$5 = require("node:fs/promises");
+const fs$6 = require("node:fs/promises");
 const PUBLICATION_PDF_RUNTIME_VERSION = "6.4.299";
 const MAX_RUNTIME_BYTES = 8 * 1024 * 1024;
 const MAX_MANIFEST_BYTES$1 = 128 * 1024;
@@ -902,9 +1792,9 @@ class PublicationPdfRuntimeError extends Error {
   }
 }
 async function boundedRead$1(root, name, limit2) {
-  const file = await publication.safePath(root, name), stat = await fs$5.stat(file);
+  const file = await publication.safePath(root, name), stat = await fs$6.stat(file);
   if (!stat.isFile() || stat.size > limit2) throw new Error("Invalid PDF preview runtime asset size.");
-  const bytes = await fs$5.readFile(file);
+  const bytes = await fs$6.readFile(file);
   if (bytes.length !== stat.size || bytes.length > limit2) throw new Error("PDF preview runtime changed while reading.");
   return bytes;
 }
@@ -961,17 +1851,17 @@ async function readFormulaRuntime(staticRoot, requested) {
     throw new FormulaRuntimeError("The bundled formula renderer is unavailable or changed. Reopen the Reader after updating its local plugin.", 503);
   }
 }
-const fs$4 = require("node:fs/promises");
+const fs$5 = require("node:fs/promises");
 const path = require("node:path");
 const os$2 = require("node:os");
-const { spawn: spawn$2 } = require("node:child_process");
+const { spawn: spawn$3 } = require("node:child_process");
 const { pathToFileURL } = require("node:url");
 const MESSAGE_LIMIT = 8 * 1024 * 1024;
 const SESSION_OUTPUT_LIMIT = 96 * 1024 * 1024;
 const READONLY_PROFILE = '(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write-data (literal "/dev/null"))';
 function readonlySpawn(command, args, options) {
   if (process.platform !== "darwin") throw new Error("A native read-only/offline Lean process boundary is unavailable on this platform.");
-  return spawn$2("/usr/bin/sandbox-exec", ["-p", READONLY_PROFILE, command, ...args], options);
+  return spawn$3("/usr/bin/sandbox-exec", ["-p", READONLY_PROFILE, command, ...args], options);
 }
 class LeanLanguageOperation {
   constructor() {
@@ -1015,7 +1905,7 @@ function leanEnvironment(toolchainRoot) {
 }
 async function processSnapshot() {
   const snapshot = await new Promise((resolve2) => {
-    const ps = spawn$2("/bin/ps", ["-axo", "pid=,ppid=,lstart="], { stdio: ["ignore", "pipe", "ignore"] });
+    const ps = spawn$3("/bin/ps", ["-axo", "pid=,ppid=,lstart="], { stdio: ["ignore", "pipe", "ignore"] });
     let output = "";
     const timer = setTimeout(() => {
       ps.kill("SIGKILL");
@@ -1127,7 +2017,7 @@ async function lakeEnvironment(cwd, toolchainRoot, boundaries, operation) {
       let candidate = path.resolve(cwd, entry), resolved;
       for (let depth = 0; depth < 128; depth++) {
         try {
-          resolved = await fs$4.realpath(candidate);
+          resolved = await fs$5.realpath(candidate);
           break;
         } catch (error) {
           if (error?.code !== "ENOENT") throw error;
@@ -1173,16 +2063,16 @@ class LeanLanguageConnection {
     if (process.platform === "win32") throw new Error("Read-only offline Lean language sessions are unavailable on this platform.");
     const environment2 = await lakeEnvironment(cwd, toolchainRoot, [cwd, toolchainRoot, ...dependencies2], operation);
     operation.check();
-    this.temporary = await fs$4.mkdtemp(path.join(os$2.tmpdir(), "math-workspace-lean-language-"));
+    this.temporary = await fs$5.mkdtemp(path.join(os$2.tmpdir(), "math-workspace-lean-language-"));
     const launcher = path.join(this.temporary, "lake");
     const entry = path.join(this.temporary, "lake.cjs");
     const script = `const {spawnSync}=require('node:child_process');
 const r=spawnSync(${JSON.stringify(path.join(toolchainRoot, "bin", "lake"))},['--offline','--no-build','--no-cache',...process.argv.slice(2)],{stdio:'inherit',env:process.env});
 process.exit(r.status ?? 1);
 `;
-    await fs$4.writeFile(entry, script, { mode: 384 });
+    await fs$5.writeFile(entry, script, { mode: 384 });
     const quote = (value) => `'${value.replace(/'/g, `'\\''`)}'`;
-    await fs$4.writeFile(launcher, `#!/bin/sh
+    await fs$5.writeFile(launcher, `#!/bin/sh
 exec ${quote(process.execPath)} ${quote(entry)} "$@"
 `, { mode: 448 });
     this.child = readonlySpawn(path.join(toolchainRoot, "bin", "lean"), ["--server", "-M4096"], {
@@ -1370,7 +2260,7 @@ exec ${quote(process.execPath)} ${quote(entry)} "$@"
       }
       await killProcessTree(this.child, this.ownedProcesses);
       this.fail(new Error("Lean language session closed."));
-      if (this.temporary) await fs$4.rm(this.temporary, { recursive: true, force: true });
+      if (this.temporary) await fs$5.rm(this.temporary, { recursive: true, force: true });
     })();
     return this.closing;
   }
@@ -3017,7 +3907,7 @@ function createSymbolAuditReport(extractions, settings, scannedFiles, reusedFile
     advisories
   };
 }
-const { spawn: spawn$1 } = require("node:child_process");
+const { spawn: spawn$2 } = require("node:child_process");
 const REQUEST_TIMEOUT_MS = 2e4;
 const TURN_TIMEOUT_MS = 9 * 6e4;
 function errorMessage(value) {
@@ -3396,7 +4286,7 @@ class CodexSymbolAuditRunner {
     if (this.startPromise) return this.startPromise;
     if (this.child && this.child.exitCode === null) return;
     this.startPromise = new Promise((resolve2, reject) => {
-      const child = spawn$1(this.command, ["app-server"], { stdio: ["pipe", "pipe", "pipe"] });
+      const child = spawn$2(this.command, ["app-server"], { stdio: ["pipe", "pipe", "pipe"] });
       this.child = child;
       this.outputBuffer = "";
       this.stderr = "";
@@ -3940,7 +4830,7 @@ async function dispatchReaderLocation(rootPath, location, stateFilePath = defaul
   if (failed.size) await writeState(stateFilePath, state.instances.filter((item2) => !failed.has(item2.url)));
   return void 0;
 }
-const fs$3 = require("node:fs/promises");
+const fs$4 = require("node:fs/promises");
 const nodeFs$2 = require("node:fs");
 const kinds = /* @__PURE__ */ new Set(["chapter", "front-matter", "back-matter", "continued"]);
 const controls = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
@@ -3959,7 +4849,7 @@ function relativeDirectory(value) {
 async function safePath(root, relative) {
   relativeDirectory(relative);
   let current = root;
-  if ((await fs$3.lstat(current)).isSymbolicLink() || !(await fs$3.stat(current)).isDirectory()) {
+  if ((await fs$4.lstat(current)).isSymbolicLink() || !(await fs$4.stat(current)).isDirectory()) {
     throw new Error("The manuscript project root must be a real directory.");
   }
   if (relative === ".") return current;
@@ -3967,7 +4857,7 @@ async function safePath(root, relative) {
   for (let index = 0; index < parts.length; index++) {
     current = path__namespace.join(current, parts[index]);
     try {
-      const stat = await fs$3.lstat(current);
+      const stat = await fs$4.lstat(current);
       if (stat.isSymbolicLink()) throw new Error("Manuscript paths cannot follow symbolic links.");
       if (index < parts.length - 1 && !stat.isDirectory()) throw new Error("A manuscript parent path is not a directory.");
     } catch (error) {
@@ -3978,7 +4868,7 @@ async function safePath(root, relative) {
 }
 async function readSource(root, relative) {
   const file = await safePath(root, relative);
-  const handle = await fs$3.open(file, nodeFs$2.constants.O_RDONLY | (nodeFs$2.constants.O_NOFOLLOW || 0));
+  const handle = await fs$4.open(file, nodeFs$2.constants.O_RDONLY | (nodeFs$2.constants.O_NOFOLLOW || 0));
   try {
     if (!(await handle.stat()).isFile()) throw new Error("Manuscript inputs must be regular files.");
     return await handle.readFile("utf8");
@@ -3989,7 +4879,7 @@ async function readSource(root, relative) {
 async function projectRoot(rootPath) {
   const root = path__namespace.resolve(rootPath);
   await safePath(root, ".");
-  return fs$3.realpath(root);
+  return fs$4.realpath(root);
 }
 function probePage(directory2, config2) {
   const filePath = directory2 === "." ? "01-manuscript-probe.md" : `${directory2}/01-manuscript-probe.md`;
@@ -4043,7 +4933,7 @@ async function readSnapshot(rootPath) {
   const documents = [];
   const visit = async (directory2) => {
     const absolute = await safePath(root, directory2);
-    const children = (await fs$3.readdir(absolute, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name));
+    const children = (await fs$4.readdir(absolute, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name));
     for (const child of children) {
       const filePath = directory2 === "." ? child.name : `${directory2}/${child.name}`;
       if (publication.shouldExcludeScanPath(filePath, config2) || publication.isHardIgnoredDirectory(child.name)) continue;
@@ -4131,7 +5021,7 @@ async function planFromSnapshot(snapshot, rawInput) {
   const existingFile = continued?.filePath || collision?.filePath;
   if (existingFile) {
     const absolute = await safePath(snapshot.root, existingFile);
-    if (!(await fs$3.lstat(absolute)).isFile()) throw new Error("The manuscript filename is already occupied by a non-file path.");
+    if (!(await fs$4.lstat(absolute)).isFile()) throw new Error("The manuscript filename is already occupied by a non-file path.");
   }
   return {
     kind: input.kind,
@@ -4161,7 +5051,7 @@ async function createManuscriptPage(rootPath, input, options = {}) {
   let lock;
   for (let attempt = 0; !lock; attempt++) {
     try {
-      lock = await fs$3.open(lockPath, "wx", 384);
+      lock = await fs$4.open(lockPath, "wx", 384);
     } catch (error) {
       if (error.code !== "EEXIST") throw error;
       if (attempt >= 150) throw new Error("Another page creation owns .math-workspace/create-page.lock. Retry after it finishes; inspect the lock after an interrupted operation.");
@@ -4192,25 +5082,25 @@ async function createManuscriptPage(rootPath, input, options = {}) {
     const absoluteDirectory = await safePath(root, directory2);
     if (directory2 !== ".") {
       try {
-        await fs$3.mkdir(absoluteDirectory);
+        await fs$4.mkdir(absoluteDirectory);
       } catch (error) {
         if (error.code !== "EEXIST") throw error;
       }
-      if (!(await fs$3.lstat(await safePath(root, directory2))).isDirectory()) throw new Error("The manuscript destination is not a directory.");
+      if (!(await fs$4.lstat(await safePath(root, directory2))).isDirectory()) throw new Error("The manuscript destination is not a directory.");
     }
     const destination = await safePath(root, plan.filePath);
     const temporary = path__namespace.join(absoluteDirectory, `.create-page-${crypto$1.randomBytes(12).toString("hex")}.tmp`);
     try {
-      await fs$3.writeFile(temporary, content, { flag: "wx", mode: 420 });
+      await fs$4.writeFile(temporary, content, { flag: "wx", mode: 420 });
       await safePath(root, plan.filePath);
-      await fs$3.link(temporary, destination);
+      await fs$4.link(temporary, destination);
     } finally {
-      await fs$3.rm(temporary, { force: true });
+      await fs$4.rm(temporary, { force: true });
     }
     return { ...plan, created: true, id: id2 };
   } finally {
     await lock.close();
-    await fs$3.rm(lockPath, { force: true });
+    await fs$4.rm(lockPath, { force: true });
   }
 }
 class ReaderCreatePageError extends Error {
@@ -4262,7 +5152,7 @@ async function handleReaderCreatePageRoute(root, method, pathname, query) {
   }
   throw new ReaderCreatePageError(404, "Page creation preview route not found.");
 }
-const fs$2 = require("node:fs/promises");
+const fs$3 = require("node:fs/promises");
 const { execFile } = require("node:child_process");
 const { createHash: createHash$1 } = require("node:crypto");
 const os$1 = require("node:os");
@@ -4286,7 +5176,7 @@ function git(cwd, args, input) {
 async function readReaderGitFileChanges(root, documents) {
   const unavailable = { status: "unavailable", files: {} };
   try {
-    const realRoot = await fs$2.realpath(root);
+    const realRoot = await fs$3.realpath(root);
     const top = await git(realRoot, ["rev-parse", "--show-toplevel"]);
     if (top.code !== 0) return { ...unavailable, status: top.code === 128 ? "not-git" : "unavailable" };
     const repository = top.stdout.replace(/\r?\n$/, "");
@@ -4359,8 +5249,8 @@ async function readReaderGitChanges(root, filePath, content) {
   let temporary;
   try {
     if (!filePath || path__namespace.isAbsolute(filePath) || filePath.split(/[\\/]/).some((part) => part === "..") || content.length > 2 * 1024 * 1024) return result;
-    const realRoot = await fs$2.realpath(root), file = await fs$2.realpath(path__namespace.join(root, filePath));
-    if (path__namespace.relative(realRoot, file).startsWith("..") || await fs$2.readFile(file, "utf8") !== content) return { ...result, status: "stale" };
+    const realRoot = await fs$3.realpath(root), file = await fs$3.realpath(path__namespace.join(root, filePath));
+    if (path__namespace.relative(realRoot, file).startsWith("..") || await fs$3.readFile(file, "utf8") !== content) return { ...result, status: "stale" };
     const top = await git(realRoot, ["rev-parse", "--show-toplevel"]);
     if (top.code !== 0) return { ...result, status: top.code === 128 ? "not-git" : "unavailable" };
     const repository = top.stdout.replace(/\r?\n$/, ""), relative = path__namespace.relative(repository, file).split(path__namespace.sep).join("/");
@@ -4382,9 +5272,9 @@ async function readReaderGitChanges(root, filePath, content) {
     result.commit = commit;
     result.hunks = [];
     if (previous.stdout !== content) {
-      temporary = await fs$2.mkdtemp(path__namespace.join(os$1.tmpdir(), "math-workspace-git-lines-"));
-      await fs$2.writeFile(path__namespace.join(temporary, "before"), previous.stdout);
-      await fs$2.writeFile(path__namespace.join(temporary, "after"), content);
+      temporary = await fs$3.mkdtemp(path__namespace.join(os$1.tmpdir(), "math-workspace-git-lines-"));
+      await fs$3.writeFile(path__namespace.join(temporary, "before"), previous.stdout);
+      await fs$3.writeFile(path__namespace.join(temporary, "after"), content);
       const diff = await git(temporary, ["diff", "--no-index", "--no-ext-diff", "--no-textconv", "--no-color", "--text", "--unified=0", "--ignore-cr-at-eol", "--", "before", "after"]);
       if (diff.code !== 0 && diff.code !== 1) return { ...result, status: "unavailable" };
       for (const match of diff.stdout.matchAll(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm)) {
@@ -4395,14 +5285,14 @@ async function readReaderGitChanges(root, filePath, content) {
         else result.deletions.push({ afterLine: startLine, count: beforeCount });
       }
     }
-    if (await fs$2.readFile(file, "utf8") !== content || (await git(realRoot, ["rev-parse", "--verify", "HEAD"])).stdout.trim() !== commit) return { ...result, status: "stale", ranges: [], deletions: [] };
+    if (await fs$3.readFile(file, "utf8") !== content || (await git(realRoot, ["rev-parse", "--verify", "HEAD"])).stdout.trim() !== commit) return { ...result, status: "stale", ranges: [], deletions: [] };
     cache.set(key, result);
     if (cache.size > 64) cache.delete(cache.keys().next().value);
     return result;
   } catch {
     return { ...result, status: "unavailable", ranges: [], deletions: [] };
   } finally {
-    if (temporary) await fs$2.rm(temporary, { recursive: true, force: true });
+    if (temporary) await fs$3.rm(temporary, { recursive: true, force: true });
   }
 }
 async function readReaderGitPrevious(root, filePath, content) {
@@ -4410,13 +5300,13 @@ async function readReaderGitPrevious(root, filePath, content) {
   const result = { filePath, sourceHash: changes.sourceHash, status: changes.status, baseline: changes.baseline, commit: changes.commit, hunks: changes.hunks };
   if (changes.status !== "ready" || changes.baseline === "new-file") return result;
   try {
-    const realRoot = await fs$2.realpath(root), file = await fs$2.realpath(path__namespace.join(root, filePath));
+    const realRoot = await fs$3.realpath(root), file = await fs$3.realpath(path__namespace.join(root, filePath));
     const top = await git(realRoot, ["rev-parse", "--show-toplevel"]);
     if (top.code !== 0) return { ...result, status: "unavailable" };
     const relative = path__namespace.relative(top.stdout.replace(/\r?\n$/, ""), file).split(path__namespace.sep).join("/");
     const before = await git(realRoot, ["cat-file", "blob", `${changes.commit}:${relative}`]);
     if (before.code !== 0) return { ...result, status: "unavailable" };
-    if (await fs$2.readFile(file, "utf8") !== content || (await git(realRoot, ["rev-parse", "--verify", "HEAD"])).stdout.trim() !== changes.commit) return { ...result, status: "stale" };
+    if (await fs$3.readFile(file, "utf8") !== content || (await git(realRoot, ["rev-parse", "--verify", "HEAD"])).stdout.trim() !== changes.commit) return { ...result, status: "stale" };
     return { ...result, content: before.stdout };
   } catch {
     return { ...result, status: "unavailable" };
@@ -13563,7 +14453,7 @@ const ZodRecord2 = /* @__PURE__ */ $constructor("ZodRecord", (inst, def) => {
   inst.keyType = def.keyType;
   inst.valueType = def.valueType;
 });
-function record(keyType, valueType, params) {
+function record$1(keyType, valueType, params) {
   return new ZodRecord2({
     type: "record",
     keyType,
@@ -14028,7 +14918,7 @@ const ImplementationSchema = BaseMetadataSchema.extend({
 });
 const FormElicitationCapabilitySchema = intersection(object({
   applyDefaults: boolean().optional()
-}), record(string(), unknown()));
+}), record$1(string(), unknown()));
 const ElicitationCapabilitySchema = preprocess((value) => {
   if (value && typeof value === "object" && !Array.isArray(value)) {
     if (Object.keys(value).length === 0) {
@@ -14039,7 +14929,7 @@ const ElicitationCapabilitySchema = preprocess((value) => {
 }, intersection(object({
   form: FormElicitationCapabilitySchema.optional(),
   url: AssertObjectSchema.optional()
-}), record(string(), unknown()).optional()));
+}), record$1(string(), unknown()).optional()));
 const ClientTasksCapabilitySchema = looseObject({
   /**
    * Present if the client supports listing tasks.
@@ -14092,7 +14982,7 @@ const ClientCapabilitiesSchema = object({
   /**
    * Experimental, non-standard capabilities that the client supports.
    */
-  experimental: record(string(), AssertObjectSchema).optional(),
+  experimental: record$1(string(), AssertObjectSchema).optional(),
   /**
    * Present if the client supports sampling from an LLM.
    */
@@ -14127,7 +15017,7 @@ const ClientCapabilitiesSchema = object({
   /**
    * Extensions that the client supports. Keys are extension identifiers (vendor-prefix/extension-name).
    */
-  extensions: record(string(), AssertObjectSchema).optional()
+  extensions: record$1(string(), AssertObjectSchema).optional()
 });
 const InitializeRequestParamsSchema = BaseRequestParamsSchema.extend({
   /**
@@ -14145,7 +15035,7 @@ const ServerCapabilitiesSchema = object({
   /**
    * Experimental, non-standard capabilities that the server supports.
    */
-  experimental: record(string(), AssertObjectSchema).optional(),
+  experimental: record$1(string(), AssertObjectSchema).optional(),
   /**
    * Present if the server supports sending log messages to the client.
    */
@@ -14192,7 +15082,7 @@ const ServerCapabilitiesSchema = object({
   /**
    * Extensions that the server supports. Keys are extension identifiers (vendor-prefix/extension-name).
    */
-  extensions: record(string(), AssertObjectSchema).optional()
+  extensions: record$1(string(), AssertObjectSchema).optional()
 });
 const InitializeResultSchema = ResultSchema.extend({
   /**
@@ -14330,7 +15220,7 @@ const ResourceContentsSchema = object({
    * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
    * for notes on _meta usage.
    */
-  _meta: record(string(), unknown()).optional()
+  _meta: record$1(string(), unknown()).optional()
 });
 const TextResourceContentsSchema = ResourceContentsSchema.extend({
   /**
@@ -14524,7 +15414,7 @@ const GetPromptRequestParamsSchema = BaseRequestParamsSchema.extend({
   /**
    * Arguments to use for templating the prompt.
    */
-  arguments: record(string(), string()).optional()
+  arguments: record$1(string(), string()).optional()
 });
 const GetPromptRequestSchema = RequestSchema.extend({
   method: literal("prompts/get"),
@@ -14544,7 +15434,7 @@ const TextContentSchema = object({
    * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
    * for notes on _meta usage.
    */
-  _meta: record(string(), unknown()).optional()
+  _meta: record$1(string(), unknown()).optional()
 });
 const ImageContentSchema = object({
   type: literal("image"),
@@ -14564,7 +15454,7 @@ const ImageContentSchema = object({
    * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
    * for notes on _meta usage.
    */
-  _meta: record(string(), unknown()).optional()
+  _meta: record$1(string(), unknown()).optional()
 });
 const AudioContentSchema = object({
   type: literal("audio"),
@@ -14584,7 +15474,7 @@ const AudioContentSchema = object({
    * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
    * for notes on _meta usage.
    */
-  _meta: record(string(), unknown()).optional()
+  _meta: record$1(string(), unknown()).optional()
 });
 const ToolUseContentSchema = object({
   type: literal("tool_use"),
@@ -14602,12 +15492,12 @@ const ToolUseContentSchema = object({
    * Arguments to pass to the tool.
    * Must conform to the tool's inputSchema.
    */
-  input: record(string(), unknown()),
+  input: record$1(string(), unknown()),
   /**
    * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
    * for notes on _meta usage.
    */
-  _meta: record(string(), unknown()).optional()
+  _meta: record$1(string(), unknown()).optional()
 });
 const EmbeddedResourceSchema = object({
   type: literal("resource"),
@@ -14620,7 +15510,7 @@ const EmbeddedResourceSchema = object({
    * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
    * for notes on _meta usage.
    */
-  _meta: record(string(), unknown()).optional()
+  _meta: record$1(string(), unknown()).optional()
 });
 const ResourceLinkSchema = ResourceSchema.extend({
   type: literal("resource_link")
@@ -14710,7 +15600,7 @@ const ToolSchema = object({
    */
   inputSchema: object({
     type: literal("object"),
-    properties: record(string(), AssertObjectSchema).optional(),
+    properties: record$1(string(), AssertObjectSchema).optional(),
     required: array(string()).optional()
   }).catchall(unknown()),
   /**
@@ -14720,7 +15610,7 @@ const ToolSchema = object({
    */
   outputSchema: object({
     type: literal("object"),
-    properties: record(string(), AssertObjectSchema).optional(),
+    properties: record$1(string(), AssertObjectSchema).optional(),
     required: array(string()).optional()
   }).catchall(unknown()).optional(),
   /**
@@ -14735,7 +15625,7 @@ const ToolSchema = object({
    * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
    * for notes on _meta usage.
    */
-  _meta: record(string(), unknown()).optional()
+  _meta: record$1(string(), unknown()).optional()
 });
 const ListToolsRequestSchema = PaginatedRequestSchema.extend({
   method: literal("tools/list")
@@ -14756,7 +15646,7 @@ const CallToolResultSchema = ResultSchema.extend({
    *
    * If the Tool defines an outputSchema, this field MUST be present in the result, and contain a JSON object that matches the schema.
    */
-  structuredContent: record(string(), unknown()).optional(),
+  structuredContent: record$1(string(), unknown()).optional(),
   /**
    * Whether the tool call ended in an error.
    *
@@ -14784,7 +15674,7 @@ const CallToolRequestParamsSchema = TaskAugmentedRequestParamsSchema.extend({
   /**
    * Arguments to pass to the tool.
    */
-  arguments: record(string(), unknown()).optional()
+  arguments: record$1(string(), unknown()).optional()
 });
 const CallToolRequestSchema = RequestSchema.extend({
   method: literal("tools/call"),
@@ -14886,7 +15776,7 @@ const ToolResultContentSchema = object({
    * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
    * for notes on _meta usage.
    */
-  _meta: record(string(), unknown()).optional()
+  _meta: record$1(string(), unknown()).optional()
 });
 const SamplingContentSchema = discriminatedUnion("type", [TextContentSchema, ImageContentSchema, AudioContentSchema]);
 const SamplingMessageContentBlockSchema = discriminatedUnion("type", [
@@ -14903,7 +15793,7 @@ const SamplingMessageSchema = object({
    * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
    * for notes on _meta usage.
    */
-  _meta: record(string(), unknown()).optional()
+  _meta: record$1(string(), unknown()).optional()
 });
 const CreateMessageRequestParamsSchema = TaskAugmentedRequestParamsSchema.extend({
   messages: array(SamplingMessageSchema),
@@ -15091,7 +15981,7 @@ const ElicitRequestFormParamsSchema = TaskAugmentedRequestParamsSchema.extend({
    */
   requestedSchema: object({
     type: literal("object"),
-    properties: record(string(), PrimitiveSchemaDefinitionSchema),
+    properties: record$1(string(), PrimitiveSchemaDefinitionSchema),
     required: array(string()).optional()
   })
 });
@@ -15143,7 +16033,7 @@ const ElicitResultSchema = ResultSchema.extend({
    * Per MCP spec, content is "typically omitted" for decline/cancel actions.
    * We normalize null to undefined for leniency while maintaining type compatibility.
    */
-  content: preprocess((val) => val === null ? void 0 : val, record(string(), union([string(), number(), boolean(), array(string())])).optional())
+  content: preprocess((val) => val === null ? void 0 : val, record$1(string(), union([string(), number(), boolean(), array(string())])).optional())
 });
 const ResourceTemplateReferenceSchema = object({
   type: literal("ref/resource"),
@@ -15178,7 +16068,7 @@ const CompleteRequestParamsSchema = BaseRequestParamsSchema.extend({
     /**
      * Previously-resolved variables in a URI template or prompt.
      */
-    arguments: record(string(), string()).optional()
+    arguments: record$1(string(), string()).optional()
   }).optional()
 });
 const CompleteRequestSchema = RequestSchema.extend({
@@ -15224,7 +16114,7 @@ const RootSchema = object({
    * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
    * for notes on _meta usage.
    */
-  _meta: record(string(), unknown()).optional()
+  _meta: record$1(string(), unknown()).optional()
 });
 const ListRootsRequestSchema = RequestSchema.extend({
   method: literal("roots/list"),
@@ -17536,9 +18426,6 @@ function mergeCapabilities(base, additional) {
     }
   }
   return result;
-}
-function getDefaultExportFromCjs(x) {
-  return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, "default") ? x["default"] : x;
 }
 var ajv = { exports: {} };
 var core$1 = {};
@@ -26439,6 +27326,133 @@ async function readerAppHtml() {
   const javascript = await fs__namespace.readFile(path__namespace.join(root, script[1]), "utf8");
   return html.replace(stylesheet[0], () => "<style>" + css.replace(/<\/style/gi, "<\\/style") + "</style>").replace(script[0], () => '<script type="module">' + javascript.replace(/<\/script/gi, "<\\/script") + "<\/script>");
 }
+const { spawn: spawn$1 } = require("node:child_process");
+const fs$2 = require("node:fs/promises");
+const { homedir } = require("node:os");
+const THREAD_KEYS = ["openai/threadId", "openai/thread_id", "codexThreadId", "codex_thread_id", "threadId", "thread_id"];
+const MAX_RESPONSE_BYTES = 1024 * 1024;
+function record(value) {
+  return value && typeof value === "object" && !Array.isArray(value) ? value : void 0;
+}
+function threadIdentity(value) {
+  const metadata2 = record(value) || {};
+  let turn = metadata2["x-codex-turn-metadata"];
+  if (typeof turn === "string" && turn.length <= 32768) {
+    try {
+      turn = JSON.parse(turn);
+    } catch {
+      turn = void 0;
+    }
+  }
+  const candidates = THREAD_KEYS.filter((key) => key in metadata2).map((key) => metadata2[key]);
+  const turnMetadata = record(turn), thread = record(metadata2.thread);
+  if (turnMetadata && "thread_id" in turnMetadata) candidates.push(turnMetadata.thread_id);
+  if (thread && "id" in thread) candidates.push(thread.id);
+  const valid = candidates.every((item2) => typeof item2 === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(item2));
+  const unique = new Set(candidates);
+  return { present: candidates.length > 0, ...valid && unique.size === 1 ? { id: candidates[0] } : {} };
+}
+async function codexCommand() {
+  if (process.env.CODEX_CLI_PATH) return process.env.CODEX_CLI_PATH;
+  const executable = process.platform === "win32" ? "codex.exe" : "codex";
+  const candidates = [
+    ...process.env.CODEX_ELECTRON_RESOURCES_PATH ? [path__namespace.join(process.env.CODEX_ELECTRON_RESOURCES_PATH, "codex-cli", "bin", executable)] : [],
+    path__namespace.resolve(path__namespace.dirname(process.execPath), "..", "..", "codex-cli", "bin", executable),
+    path__namespace.join(homedir(), ".local", "bin", executable)
+  ];
+  for (const candidate of candidates) {
+    try {
+      await fs$2.access(candidate);
+      return candidate;
+    } catch {
+    }
+  }
+  return "codex";
+}
+async function readCodexThreadDirectory(metadata2, options = {}) {
+  const identity = threadIdentity(metadata2);
+  if (!identity.id || options.signal?.aborted) return { present: identity.present };
+  const command = await codexCommand();
+  if (options.signal?.aborted) return { present: true };
+  const directory2 = await new Promise((resolve2) => {
+    let child, settled = false, requested = false, buffer = "", bytes = 0;
+    let timer;
+    const finish2 = (result) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      options.signal?.removeEventListener("abort", abort);
+      if (child?.pid && child.exitCode === null && child.signalCode === null) {
+        child.stdin.end();
+        child.kill();
+        const force = setTimeout(() => child.kill("SIGKILL"), 1e3);
+        force.unref?.();
+        child.once("close", () => clearTimeout(force));
+      }
+      resolve2(result);
+    };
+    const abort = () => finish2();
+    try {
+      child = spawn$1(command, ["app-server", "--stdio"], { cwd: homedir(), stdio: ["pipe", "pipe", "ignore"], windowsHide: true, shell: false });
+      child.on("error", () => finish2());
+      child.on("close", () => finish2());
+      child.stdin.on("error", () => finish2());
+      timer = setTimeout(() => finish2(), options.timeoutMs ?? 3e3);
+      options.signal?.addEventListener("abort", abort, { once: true });
+      if (options.signal?.aborted) {
+        finish2();
+        return;
+      }
+      const send = (message) => {
+        if (!settled) child.stdin.write(JSON.stringify(message) + "\n");
+      };
+      child.stdout.setEncoding("utf8");
+      child.stdout.on("data", (chunk) => {
+        if (settled) return;
+        bytes += Buffer.byteLength(chunk);
+        if (bytes > MAX_RESPONSE_BYTES) {
+          finish2();
+          return;
+        }
+        buffer += chunk;
+        let newline;
+        while (!settled && (newline = buffer.indexOf("\n")) !== -1) {
+          const line = buffer.slice(0, newline);
+          buffer = buffer.slice(newline + 1);
+          if (!line.trim()) continue;
+          let message;
+          try {
+            message = JSON.parse(line);
+          } catch {
+            finish2();
+            return;
+          }
+          if (message?.id === 0 && !requested) {
+            if (message.error || !record(message.result)) {
+              finish2();
+              return;
+            }
+            requested = true;
+            send({ method: "initialized", params: {} });
+            send({ id: 1, method: "thread/read", params: { threadId: identity.id, includeTurns: false } });
+          } else if (message?.id === 1 && requested) {
+            const thread = message.result?.thread, cwd = thread?.cwd;
+            finish2(!message.error && thread?.id === identity.id && typeof cwd === "string" && cwd.length <= 4096 && !/[\x00-\x1f]/.test(cwd) && path__namespace.isAbsolute(cwd) ? cwd : void 0);
+          }
+        }
+      });
+      send({ id: 0, method: "initialize", params: { clientInfo: { name: "math_workspace_reader", title: "Math Workspace directory context", version: "1.0.0" } } });
+    } catch {
+      finish2();
+    }
+  });
+  if (!directory2 || options.signal?.aborted) return { present: true };
+  try {
+    return { present: true, ...(await fs$2.stat(directory2)).isDirectory() ? { directory: directory2 } : {} };
+  } catch {
+    return { present: true };
+  }
+}
 const { fileURLToPath } = require("node:url");
 const RESOURCE_URI = "ui://math-workspace/reader-v2.html";
 function registerReaderApp(server, defaultRoot) {
@@ -26459,8 +27473,10 @@ function registerReaderApp(server, defaultRoot) {
       }
     }] };
   });
-  const projectRoot2 = stringType().optional().describe("Local Markdown file or folder to open; prepared projects enable workspace tools. Otherwise use the local chooser.");
-  const currentProject = async () => {
+  const projectRoot2 = stringType().optional().describe("Explicit local Markdown file or folder. Otherwise use the current conversation directory or host workspace; without context, show the local chooser.");
+  const currentProject = async (metadata2, signal) => {
+    const thread = await readCodexThreadDirectory(metadata2, { signal });
+    if (thread.present) return thread.directory;
     if (!server.server.getClientCapabilities()?.roots) return defaultRoot;
     try {
       const { roots } = await server.server.listRoots(void 0, { timeout: 3e3 });
@@ -26497,16 +27513,21 @@ function registerReaderApp(server, defaultRoot) {
   for (const entrypoint of ["global", "thread"]) {
     server.registerTool(entrypoint === "global" ? "open_workspace" : "open_reader", {
       title: "Math Workspace",
-      description: entrypoint === "global" ? "Open the current local project or Markdown folder; unconfigured documents use reading mode." : "Open the existing Math Workspace Reader beside this conversation. Each panel keeps its own project and reading position.",
+      description: entrypoint === "global" ? "Open the current local project or Markdown folder; unconfigured documents use reading mode." : "Read the current conversation directory beside this conversation. An explicitly selected file or project overrides that directory; missing context opens the chooser.",
       inputSchema: { projectRoot: projectRoot2, pagePath },
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       _meta: {
         ui: { resourceUri: RESOURCE_URI },
         "openai/ui": { entrypoints: [{ type: entrypoint }] }
       }
-    }, async (input) => {
+    }, async (input, extra) => {
       try {
-        const requested = input.projectRoot || await currentProject();
+        let requested = input.projectRoot || await currentProject(extra._meta, extra.signal);
+        if (requested && !path__namespace.isAbsolute(requested)) {
+          const base = await currentProject(extra._meta, extra.signal);
+          if (!base) throw new Error("Choose an absolute local file or folder, or open from a conversation with a local directory.");
+          requested = path__namespace.resolve(base, requested);
+        }
         const target = requested ? await resolveReaderTarget(path__namespace.resolve(requested)) : void 0;
         const root = target?.rootPath;
         const reader = {
@@ -26650,7 +27671,8 @@ class ReaderServerRegistry {
     this.servers = /* @__PURE__ */ new Map();
   }
   async open(projectRoot2, pagePath) {
-    const requestedRoot = projectRoot2 || this.options.rootPath || process.cwd();
+    const requestedRoot = projectRoot2 || this.options.rootPath;
+    if (!requestedRoot) return this.openLauncher();
     const target = await resolveReaderTarget(path__namespace.resolve(requestedRoot));
     const rootPath = target.rootPath;
     const page = normalizePagePath(pagePath || target.pagePath);
@@ -26785,7 +27807,7 @@ ${JSON.stringify(result, null, 2)}`
     title: "Open Math Workspace",
     description: "Open a local Markdown file or folder, with workspace tools for configured projects and reading mode otherwise.",
     inputSchema: {
-      projectRoot: stringType().optional().describe("Absolute or relative root of a project containing .math-workspace/config.json. Defaults to the MCP working directory."),
+      projectRoot: stringType().optional().describe("Explicit local file or folder. Otherwise use the current conversation directory; without context, open the chooser."),
       pagePath: stringType().optional().describe("Project-relative Markdown path to open, such as book/01-foundations.md.")
     },
     outputSchema: {
@@ -26798,9 +27820,17 @@ ${JSON.stringify(result, null, 2)}`
       destructiveHint: false,
       openWorldHint: false
     }
-  }, async ({ projectRoot: projectRoot22, pagePath }) => {
+  }, async ({ projectRoot: projectRoot22, pagePath }, extra) => {
     try {
-      const launch = await registry2.open(projectRoot22, pagePath);
+      const thread = projectRoot22 ? { present: false, directory: void 0 } : await readCodexThreadDirectory(extra._meta, { signal: extra.signal });
+      let requested = projectRoot22 || thread.directory;
+      if (requested && !path__namespace.isAbsolute(requested)) {
+        const context = await readCodexThreadDirectory(extra._meta, { signal: extra.signal });
+        const base = context.directory || (!context.present ? options.rootPath : void 0);
+        if (!base) throw new Error("Choose an absolute local file or folder, or open from a conversation with a local directory.");
+        requested = path__namespace.resolve(base, requested);
+      }
+      const launch = thread.present && !thread.directory ? await registry2.openLauncher() : await registry2.open(requested, pagePath);
       const target = launch.pagePath ? ` for ${launch.pagePath}` : "";
       return {
         content: [{
@@ -26820,7 +27850,7 @@ ${JSON.stringify(result, null, 2)}`
     }
   });
   registerLeanAssistanceTools(server);
-  const readerApp = registerReaderApp(server, options.rootPath || process.cwd());
+  const readerApp = registerReaderApp(server, options.rootPath);
   const transport = new StdioServerTransport();
   let closing = false;
   const close = async () => {
