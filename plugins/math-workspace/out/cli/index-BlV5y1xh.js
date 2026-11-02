@@ -2198,12 +2198,12 @@ function table(state, startLine, endLine, silent) {
     pos++;
   }
   let lineText = getLine(state, startLine + 1);
-  let columns = lineText.split("|");
+  let columns2 = lineText.split("|");
   const aligns = [];
-  for (let i = 0; i < columns.length; i++) {
-    const t = columns[i].trim();
+  for (let i = 0; i < columns2.length; i++) {
+    const t = columns2[i].trim();
     if (!t) {
-      if (i === 0 || i === columns.length - 1) {
+      if (i === 0 || i === columns2.length - 1) {
         continue;
       } else {
         return false;
@@ -2227,10 +2227,10 @@ function table(state, startLine, endLine, silent) {
   if (state.sCount[startLine] - state.blkIndent >= 4) {
     return false;
   }
-  columns = escapedSplit(lineText);
-  if (columns.length && columns[0] === "") columns.shift();
-  if (columns.length && columns[columns.length - 1] === "") columns.pop();
-  const columnCount = columns.length;
+  columns2 = escapedSplit(lineText);
+  if (columns2.length && columns2[0] === "") columns2.shift();
+  if (columns2.length && columns2[columns2.length - 1] === "") columns2.pop();
+  const columnCount = columns2.length;
   if (columnCount === 0 || columnCount !== aligns.length) {
     return false;
   }
@@ -2247,13 +2247,13 @@ function table(state, startLine, endLine, silent) {
   token_tho.map = [startLine, startLine + 1];
   const token_htro = state.push("tr_open", "tr", 1);
   token_htro.map = [startLine, startLine + 1];
-  for (let i = 0; i < columns.length; i++) {
+  for (let i = 0; i < columns2.length; i++) {
     const token_ho = state.push("th_open", "th", 1);
     if (aligns[i]) {
       token_ho.attrs = [["style", "text-align:" + aligns[i]]];
     }
     const token_il = state.push("inline", "", 0);
-    token_il.content = columns[i].trim();
+    token_il.content = columns2[i].trim();
     token_il.children = [];
     state.push("th_close", "th", -1);
   }
@@ -2282,10 +2282,10 @@ function table(state, startLine, endLine, silent) {
     if (state.sCount[nextLine] - state.blkIndent >= 4) {
       break;
     }
-    columns = escapedSplit(lineText);
-    if (columns.length && columns[0] === "") columns.shift();
-    if (columns.length && columns[columns.length - 1] === "") columns.pop();
-    autocompletedCells += columnCount - columns.length;
+    columns2 = escapedSplit(lineText);
+    if (columns2.length && columns2[0] === "") columns2.shift();
+    if (columns2.length && columns2[columns2.length - 1] === "") columns2.pop();
+    autocompletedCells += columnCount - columns2.length;
     if (autocompletedCells > MAX_AUTOCOMPLETED_CELLS) {
       break;
     }
@@ -2301,7 +2301,7 @@ function table(state, startLine, endLine, silent) {
         token_tdo.attrs = [["style", "text-align:" + aligns[i]]];
       }
       const token_il = state.push("inline", "", 0);
-      token_il.content = columns[i] ? columns[i].trim() : "";
+      token_il.content = columns2[i] ? columns2[i].trim() : "";
       token_il.children = [];
       state.push("td_close", "td", -1);
     }
@@ -5389,19 +5389,34 @@ function projectMetadata(config2) {
 class MarkdownFence {
   /** True for the opening/closing delimiter and every line inside the block. */
   consume(line) {
-    const match2 = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+    const indent = columns(line.match(/^[ \t]*/)?.[0] || "");
+    if (this.delimiter && this.listIndent !== void 0 && line.trim() && indent < this.listIndent) {
+      this.delimiter = void 0;
+      this.listIndent = void 0;
+    }
+    const list2 = !this.delimiter ? line.match(/^( {0,3}(?:(?:[-+*]|\d{1,9}[.)])[ \t]+)+)(`{3,}|~{3,})(.*)$/) : null;
+    const match2 = line.match(this.listIndent !== void 0 ? /^[ \t]*(`{3,}|~{3,})(.*)$/ : /^ {0,3}(`{3,}|~{3,})(.*)$/) || (list2 ? [list2[0], list2[2], list2[3]] : null);
     if (this.delimiter) {
-      if (match2 && match2[1][0] === this.delimiter[0] && match2[1].length >= this.delimiter.length && !match2[2].trim()) this.delimiter = void 0;
+      if (match2 && match2[1][0] === this.delimiter[0] && match2[1].length >= this.delimiter.length && !match2[2].trim()) {
+        this.delimiter = void 0;
+        this.listIndent = void 0;
+      }
       return true;
     }
     if (!match2 || match2[1][0] === "`" && match2[2].includes("`")) return false;
     this.delimiter = match2[1];
+    this.listIndent = list2 ? columns(list2[1]) : void 0;
     return true;
   }
 }
 function maskFencedMarkdown(content) {
   const fence2 = new MarkdownFence();
   return content.split("\n").map((line) => fence2.consume(line) ? line.replace(/[^\r\n]/g, " ") : line).join("\n");
+}
+function columns(text2) {
+  let width = 0;
+  for (const char of text2) width += char === "	" ? 4 - width % 4 : 1;
+  return width;
 }
 const FORMAL_KIND_POLICIES = {
   prop: { aliases: ["命题", "Proposition", "Prop", "Prop."], zh: "命题", en: "Proposition", counter: "theorem", recall: true, dependency: "mainline", lean: true },
@@ -5440,6 +5455,16 @@ function isPedagogicalKind(kind) {
 }
 function isMainlineKind(kind) {
   return FORMAL_KIND_POLICIES[kind]?.dependency === "mainline";
+}
+function exampleEndMarkerKind(line) {
+  return line.match(/^ {0,3}<!--[ \t]*\/(example|counterexample)[ \t]*-->[ \t]*$/)?.[1];
+}
+function stripExampleEndMarkers(content) {
+  const fence2 = new MarkdownFence();
+  return content.split(/(\r\n|\r|\n)/).map((line, index) => {
+    if (index % 2 || fence2.consume(line)) return line;
+    return exampleEndMarkerKind(line) ? "" : line;
+  }).join("");
 }
 function stripSolutionAssociation(text2) {
   return text2.replace(
@@ -6855,13 +6880,20 @@ function collectRecallMarkerContent(lines, startLine, marker2) {
   let endLine = startLine;
   if (FORMAL_KIND_POLICIES[marker2.type]?.counter === "example") {
     const codeFence = new MarkdownFence();
+    let explicitEndLine;
     for (let i = startLine + 1; i < lines.length; i++) {
       const line = lines[i];
-      if (!codeFence.consume(line) && (isMarkerBoundaryLine(line) || /^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/.test(line))) break;
+      if (!codeFence.consume(line)) {
+        if (exampleEndMarkerKind(line) === marker2.type) {
+          explicitEndLine = i;
+          break;
+        }
+        if (isMarkerBoundaryLine(line) || /^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/.test(line)) break;
+      }
       contentLines.push(line);
     }
     const trimmed = trimTrailingBlankLines(contentLines);
-    return { contentLines: trimmed, endLine: startLine + trimmed.length - 1 };
+    return { contentLines: trimmed, endLine: startLine + trimmed.length - 1, explicitEndLine };
   }
   let proofLine = -1;
   for (let i = startLine + 1; i < lines.length; i++) {
@@ -7224,7 +7256,7 @@ function scanFormalDocuments(documents, configInput, symbolsInput, definitionsIn
           label.solutionOf = marker2.solutionOf;
           if (marker2.type === "solution") label.proofContent = lines.slice(lineIndex, exerciseContent.bodyEndLine + 1).join("\n");
           else label.proofContent = exerciseContent.support.filter((range) => range.kind === "solution").map((range) => lines.slice(range.startLine, range.endLine + 1).join("\n")).join("\n");
-        } else {
+        } else if (content.explicitEndLine === void 0) {
           const proof = findProofRange(lines, lineIndex + 1, content.endLine + 1);
           if (proof.proofStartLine !== void 0 && proof.proofEndLine !== void 0) {
             label.proofContent = lines.slice(proof.proofStartLine - 1, proof.proofEndLine).join("\n");
@@ -8370,21 +8402,21 @@ function renderDependencyGraphMatrix(graph, scope, where = "all") {
     counts.set(`${row}	${column}`, (counts.get(`${row}	${column}`) || 0) + 1);
   }
   const rows = [...rowTotals.keys()].sort((a, b) => a.localeCompare(b));
-  const columns = [...columnTotals.keys()].sort((a, b) => a.localeCompare(b));
+  const columns2 = [...columnTotals.keys()].sort((a, b) => a.localeCompare(b));
   const lines = [`# Dependency Matrix By ${scope}${dependencyWhereSuffix(where)}`, "", `Edges: ${edges.length}`, ""];
-  if (rows.length === 0 || columns.length === 0) {
+  if (rows.length === 0 || columns2.length === 0) {
     lines.push("No dependency edges.", "");
     return `${lines.join("\n")}
 `;
   }
-  lines.push(`| From → To | ${columns.map(escapeTable).join(" | ")} | Total |`);
-  lines.push(`| --- | ${columns.map(() => "---:").join(" | ")} | ---: |`);
+  lines.push(`| From → To | ${columns2.map(escapeTable).join(" | ")} | Total |`);
+  lines.push(`| --- | ${columns2.map(() => "---:").join(" | ")} | ---: |`);
   for (const row of rows) {
-    const values = columns.map((column) => counts.get(`${row}	${column}`) || 0);
+    const values = columns2.map((column) => counts.get(`${row}	${column}`) || 0);
     const total = values.reduce((sum, value) => sum + value, 0);
     lines.push(`| ${escapeTable(row)} | ${values.join(" | ")} | ${total} |`);
   }
-  lines.push(`| Total | ${columns.map((column) => columnTotals.get(column) || 0).join(" | ")} | ${edges.length} |`);
+  lines.push(`| Total | ${columns2.map((column) => columnTotals.get(column) || 0).join(" | ")} | ${edges.length} |`);
   lines.push("");
   return `${lines.join("\n")}
 `;
@@ -8475,7 +8507,7 @@ function renderAgentGuide(state) {
     "- Definitions and project knowledge: lookup is a tool-first, AI-exception workflow. The tool scans standard `定义（Term）：...` / `Definition (Term): ...` definitions and dedicated concept/glossary pages named by filename or main title; `.math-workspace/project-analysis.md` records detected concept, notation, and summary roles, including combined pages. Prefer the book’s final appendix for concept and notation summaries; reuse existing dedicated pages and follow the book’s appendix order without reserving fixed letters. This placement guidance does not change lookup priority. Do not refresh `.math-workspace/definitions.json` after ordinary edits. Use it only for nonstandard phrases, aliases/bilingual lookup, stable multi-paragraph previews, or a boundary the deterministic extractor cannot represent; include Markdown `content` for those entries. Codex MCP queries return narrow source locators and previews, including all detected roles for a source. Full rendered lookup previews are only guaranteed for definitions in the currently previewed file; cross-file search is primarily for locating and jumping.",
     "- Exercises use `习题 #tmp-e（Title）：...` / `Exercise #tmp-e (Title): ...`, with an independent chapter counter. Solutions use a separate ID and `解答 #tmp-s（对应 @tmp-e）：...` / `Solution #tmp-s (for @tmp-e): ...`; they may live in an appendix near the end of the same book and retain the original exercise number. Order solutions and concept/notation summaries according to the book’s structure. Separate hint/answer paragraphs from the prompt with a blank line. Prompt recall excludes hints and answers; exports include them. Keep stable IDs and Lean declarations when converting existing results; required mainline claims and proofs stay in the main text.",
     "- Explanatory remarks stay plain: `注（Title）：...` / `Remark (Title): ...`, without hash. Non-mainline fact remarks that need a proof or later citation use `注 #tmp-*（Title）：...`; `> 注 #tmp-*（Title）：...` is also recognized inside standard blockquotes. A hash remark is an unnumbered supplemental dependency node and supports recall; a plain remark never enters the dependency graph or Reader dependency markers.",
-    "- Independent examples and counterexamples may use `例 #tmp-*` / `Example #tmp-*` and `反例 #tmp-*` / `Counterexample #tmp-*` even without later citations. They share a separate chapter/appendix example counter and never consume theorem numbers. Incidental in-text examples stay plain. Their recall includes all paragraphs, calculations and proof text up to the next formal object, Markdown heading or thematic break; fenced code stays literal. Separate following ordinary prose with a thematic break when needed.",
+    "- Independent examples and counterexamples may use `例 #tmp-*` / `Example #tmp-*` and `反例 #tmp-*` / `Counterexample #tmp-*` even without later citations. They share a separate chapter/appendix example counter and never consume theorem numbers. Incidental in-text examples stay plain. Their recall includes all paragraphs, calculations and proof text. Before following ordinary prose, put `<!-- /example -->` or `<!-- /counterexample -->` on its own line to end the corresponding type in either language; the marker is hidden in Reader and compiled Markdown/PDF. Prefer blank lines around it. Fenced/indented code and inline literals do not terminate an example; a closing square never does. Without a marker, the next formal object, Markdown heading or thematic break still ends recall. Visible rules are optional typography, not a required technical boundary.",
     "- Symbols: maintain only project-specific `source`, `pattern`, and `meaning` entries in `.math-workspace/symbols.json` when explicit notation semantics change; patterns describe the notation itself with balanced delimiters, not whole equations or open-ended formula fragments. Dedicated notation pages are recognized by filename or main title and supply context only; they do not infer symbol meanings. The navigation symbol table lists symbols matched in the current preview file. Symbols are not inline formula refs and are not searched through the definition search box.",
     "- Appendices use the appendix file prefix, so markers in `appendix-a-*.md` render as `A.1`, `A.2`, etc. `00-introduction.md`, `intro.md`, and `introduction.md` are intro pages, not chapter 0.",
     "- Shared publication metadata belongs in `.math-workspace/config.json.metadata`: work title, structured authors with ORCID/affiliation, website, repository, license and work DOI. Read with `publication metadata`, save with `publication save-metadata <metadata.json> --expected-revision SHA256`, or edit in Reader. Edition profiles store only explicit overrides plus edition version/date/DOI; missing fields inherit, old PDF identity fields are a compatibility fallback. Review and rebuild after metadata changes; frozen PDF, citation and Zenodo values stay bound to that edition.",
@@ -10451,7 +10483,7 @@ async function loadWorkspaceSnapshot(rootPath, revision = 1, options = {}) {
   await inputs?.track(path__namespace.join(resolvedRoot, ".math-workspace/config.json"));
   const config2 = await readConfig(resolvedRoot);
   await Promise.all(["definitions.json", "symbols.json", "lean-contracts.json", "lean-build.json", "lean-dependency-graph.json"].map((file) => inputs?.track(path__namespace.join(resolvedRoot, ".math-workspace", file))));
-  await inputs?.track(path__namespace.join(resolvedRoot, documentStateRelativePath(config2)));
+  if (options.trackDocumentState !== false) await inputs?.track(path__namespace.join(resolvedRoot, documentStateRelativePath(config2)));
   const [formalFiles, draftFiles] = await Promise.all([
     collectMarkdownFiles(resolvedRoot, config2, resolvedRoot, [], void 0, inputs),
     collectDraftMarkdownFiles(resolvedRoot, config2, resolvedRoot, [], void 0, inputs)
@@ -10550,11 +10582,32 @@ class ReaderWorkspace {
     this.watcher.on?.("error", (error2) => {
       console.warn(`[math-workspace] Math Workspace watcher error: ${error2.message}`);
     });
+    this.scheduleSourceCheck();
+  }
+  /** Native watchers can miss writes while their backend starts or another handle is
+   * rescheduled. Compare the identities captured before the read, without reparsing
+   * unchanged source or depending on a warm-up write/delay. */
+  scheduleSourceCheck() {
+    if (this.closed) return;
+    this.sourceCheckTimer = setTimeout(async () => {
+      this.sourceCheckTimer = void 0;
+      const inputs = this.sourceInputs;
+      try {
+        if (inputs && !await inputs.current() && !this.closed && inputs === this.sourceInputs) await this.refresh();
+      } catch (error2) {
+        if (!this.closed) console.error(`[math-workspace] Source reconciliation failed: ${error2.message || error2}`);
+      } finally {
+        this.scheduleSourceCheck();
+      }
+    }, 1e3);
+    this.sourceCheckTimer.unref?.();
   }
   async close() {
     this.closed = true;
     if (this.refreshTimer) clearTimeout(this.refreshTimer);
     if (this.metadataTimer) clearTimeout(this.metadataTimer);
+    if (this.sourceCheckTimer) clearTimeout(this.sourceCheckTimer);
+    this.sourceCheckTimer = void 0;
     this.refreshTimer = void 0;
     this.metadataTimer = void 0;
     this.pendingMetadataPaths.clear();
@@ -10718,9 +10771,20 @@ class ReaderWorkspace {
         this.refreshQueued = false;
         const changedPaths = Array.from(this.pendingChangedPaths).sort();
         this.pendingChangedPaths.clear();
-        const refreshed = await loadWorkspaceSnapshot(this.rootPath, (this.snapshot?.revision || 0) + 1, this.options);
+        const inputs = new ReadInputs();
+        const refreshed = await loadWorkspaceSnapshot(
+          this.rootPath,
+          (this.snapshot?.revision || 0) + 1,
+          { ...this.options, inputs, trackDocumentState: false }
+        );
+        if (this.closed) return;
+        if (this.snapshot) for (const file of /* @__PURE__ */ new Set([...this.snapshot.documents.keys(), ...refreshed.documents.keys()])) {
+          if (this.snapshot.documents.get(file) !== refreshed.documents.get(file) && !changedPaths.includes(file)) changedPaths.push(file);
+        }
+        changedPaths.sort();
         refreshed.revision = (this.snapshot?.revision || 0) + 1;
         this.snapshot = refreshed;
+        this.sourceInputs = inputs;
         this.listeners.forEach((listener) => listener({ snapshot: this.snapshot, changedPaths }));
       } while (this.refreshQueued);
     } finally {
@@ -12096,7 +12160,7 @@ class LeanReviewService {
     await Promise.all([...this.jobs.values()].map((active) => active.promise));
   }
 }
-const version = "0.12.1";
+const version = "0.13.0";
 const MAX_BYTES$1 = 200 * 1024 * 1024;
 function publicationZip(files, modes = /* @__PURE__ */ new Map()) {
   if (files.size > 1e4) throw new Error("The publication package exceeds 10,000 files.");
@@ -14494,7 +14558,7 @@ class PublicationService {
   }
   async withDocumentMilestones(result, profileId, buildId2) {
     try {
-      const { recordPublishedDocumentMilestones } = await Promise.resolve().then(() => require("./document-history-sources-BeP-aqXT.js"));
+      const { recordPublishedDocumentMilestones } = await Promise.resolve().then(() => require("./document-history-sources-b8AJBFgZ.js"));
       await recordPublishedDocumentMilestones(this.store.root, profileId, buildId2);
     } catch (error2) {
       return { ...result, milestoneWarning: error2 instanceof Error ? error2.message : String(error2) };
@@ -14541,6 +14605,7 @@ exports.documentHash = documentHash;
 exports.documentSafePath = documentSafePath;
 exports.documentState = documentState;
 exports.escapeRegExp = escapeRegExp;
+exports.exampleEndMarkerKind = exampleEndMarkerKind;
 exports.findSymbolsInMarkdown = findSymbolsInMarkdown;
 exports.formalReviewId = formalReviewId;
 exports.formatDisplayNumber = formatDisplayNumber;
@@ -14594,6 +14659,7 @@ exports.scanLeanWorkspace = scanLeanWorkspace;
 exports.shouldExcludeScanPath = shouldExcludeScanPath;
 exports.sortManuscriptPages = sortManuscriptPages;
 exports.staticFigureMarkdown = staticFigureMarkdown;
+exports.stripExampleEndMarkers = stripExampleEndMarkers;
 exports.stripSolutionAssociation = stripSolutionAssociation;
 exports.toPosix = toPosix;
 exports.typeName = typeName;

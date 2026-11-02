@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 "use strict";
-const fs$8 = require("node:fs/promises");
+const fs$a = require("node:fs/promises");
 const path$2 = require("node:path");
 const crypto$1 = require("node:crypto");
-const publication = require("./index-BUT7IZH7.js");
-const documentHistorySources = require("./document-history-sources-BeP-aqXT.js");
+const publication = require("./index-BlV5y1xh.js");
+const documentHistorySources = require("./document-history-sources-b8AJBFgZ.js");
 const oetConverter = require("./oet-converter-BK6U8GSY.js");
 const process$1 = require("node:process");
 function _interopNamespaceDefault(e) {
@@ -23,7 +23,7 @@ function _interopNamespaceDefault(e) {
   n.default = e;
   return Object.freeze(n);
 }
-const fs__namespace = /* @__PURE__ */ _interopNamespaceDefault(fs$8);
+const fs__namespace = /* @__PURE__ */ _interopNamespaceDefault(fs$a);
 const path__namespace = /* @__PURE__ */ _interopNamespaceDefault(path$2);
 const crypto__namespace = /* @__PURE__ */ _interopNamespaceDefault(crypto$1);
 function splitFigureCaption(source, knownFigure = false) {
@@ -142,15 +142,15 @@ function noteMarkdownForPdf(source) {
   return lines2.join("\n");
 }
 const path$1 = require("node:path");
-const fs$7 = require("node:fs/promises");
+const fs$9 = require("node:fs/promises");
 async function outputPath(absolute) {
   const root = path$1.parse(absolute).root;
   let current = root;
   for (const component of path$1.relative(root, absolute).split(path$1.sep).filter(Boolean)) {
     current = path$1.join(current, component);
     try {
-      if ((await fs$7.lstat(current)).isSymbolicLink()) {
-        if (process.platform === "darwin" && path$1.dirname(current) === "/" && ["tmp", "var"].includes(component) && await fs$7.realpath(current) === `/private/${component}`) continue;
+      if ((await fs$9.lstat(current)).isSymbolicLink()) {
+        if (process.platform === "darwin" && path$1.dirname(current) === "/" && ["tmp", "var"].includes(component) && await fs$9.realpath(current) === `/private/${component}`) continue;
         throw new Error(`Export output cannot follow symbolic links: ${current}`);
       }
     } catch (error) {
@@ -164,20 +164,20 @@ async function writeMarkdownExport(root, files, manuscripts, resources, protecte
   root = path$1.resolve(root);
   await outputPath(root);
   const key = (name) => path$1.resolve(name).normalize("NFC").toLowerCase();
-  const writes = /* @__PURE__ */ new Map(), protectedPaths = new Set(await Promise.all(protectedSources.map(async (name) => key(await fs$7.realpath(name)))));
+  const writes = /* @__PURE__ */ new Map(), protectedPaths = new Set(await Promise.all(protectedSources.map(async (name) => key(await fs$9.realpath(name)))));
   for (const [name, bytes] of files) {
     const destination = path$1.join(root, name);
     await outputPath(destination);
-    const identity = await fs$7.realpath(destination).catch((error) => {
+    const identity = await fs$9.realpath(destination).catch((error) => {
       if (error.code !== "ENOENT") throw error;
       return destination;
     });
     if (manuscripts.includes(name) && protectedPaths.has(key(identity))) throw new Error(`Export would overwrite a source manuscript: ${destination}`);
     let existing;
     try {
-      const stat = await fs$7.lstat(destination);
+      const stat = await fs$9.lstat(destination);
       if (!stat.isFile()) throw new Error(`Conflicting output path: ${destination}`);
-      existing = await fs$7.readFile(destination);
+      existing = await fs$9.readFile(destination);
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
     }
@@ -186,29 +186,29 @@ async function writeMarkdownExport(root, files, manuscripts, resources, protecte
     writes.set(name, bytes);
   }
   if (!writes.size) return;
-  await fs$7.mkdir(path$1.dirname(root), { recursive: true });
-  const stage = await fs$7.mkdtemp(path$1.join(path$1.dirname(root), ".math-workspace-export-"));
+  await fs$9.mkdir(path$1.dirname(root), { recursive: true });
+  const stage = await fs$9.mkdtemp(path$1.join(path$1.dirname(root), ".math-workspace-export-"));
   const installed = [], backups = /* @__PURE__ */ new Map();
   try {
     for (const [name, bytes] of writes) {
       const staged = path$1.join(stage, "files", name);
-      await fs$7.mkdir(path$1.dirname(staged), { recursive: true });
-      await fs$7.writeFile(staged, bytes, { flag: "wx" });
+      await fs$9.mkdir(path$1.dirname(staged), { recursive: true });
+      await fs$9.writeFile(staged, bytes, { flag: "wx" });
     }
     try {
-      await fs$7.lstat(root);
+      await fs$9.lstat(root);
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
       await outputPath(root);
-      await fs$7.rename(path$1.join(stage, "files"), root);
+      await fs$9.rename(path$1.join(stage, "files"), root);
       return;
     }
     for (const name of [...writes.keys()].sort((a, b) => Number(manuscripts.includes(a)) - Number(manuscripts.includes(b)) || a.localeCompare(b))) {
       const destination = path$1.join(root, name);
       await outputPath(destination);
-      await fs$7.mkdir(path$1.dirname(destination), { recursive: true });
+      await fs$9.mkdir(path$1.dirname(destination), { recursive: true });
       if (resources.has(name)) {
-        const current = await fs$7.readFile(destination).catch((error) => {
+        const current = await fs$9.readFile(destination).catch((error) => {
           if (error.code !== "ENOENT") throw error;
           return void 0;
         });
@@ -216,21 +216,75 @@ async function writeMarkdownExport(root, files, manuscripts, resources, protecte
       }
       try {
         const backup = path$1.join(stage, "previous", name);
-        await fs$7.mkdir(path$1.dirname(backup), { recursive: true });
-        await fs$7.rename(destination, backup);
+        await fs$9.mkdir(path$1.dirname(backup), { recursive: true });
+        await fs$9.rename(destination, backup);
         backups.set(destination, backup);
       } catch (error) {
         if (error.code !== "ENOENT") throw error;
       }
-      await fs$7.rename(path$1.join(stage, "files", name), destination);
+      await fs$9.rename(path$1.join(stage, "files", name), destination);
       installed.push(destination);
     }
   } catch (error) {
-    for (const destination of installed.reverse()) await fs$7.rm(destination, { force: true });
-    for (const [destination, backup] of backups) await fs$7.rename(backup, destination);
+    for (const destination of installed.reverse()) await fs$9.rm(destination, { force: true });
+    for (const [destination, backup] of backups) await fs$9.rename(backup, destination);
     throw error;
   } finally {
-    await fs$7.rm(stage, { recursive: true, force: true });
+    await fs$9.rm(stage, { recursive: true, force: true });
+  }
+}
+const { execFile: execFile$1 } = require("node:child_process");
+const fs$8 = require("node:fs/promises");
+function git$1(cwd, args) {
+  const env = {
+    ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_"))),
+    GIT_OPTIONAL_LOCKS: "0",
+    GIT_TERMINAL_PROMPT: "0",
+    GIT_NO_LAZY_FETCH: "1",
+    LC_ALL: "C"
+  };
+  return new Promise((resolve2) => {
+    const child = execFile$1(
+      "git",
+      ["--no-optional-locks", "-c", "core.fsmonitor=false", ...args],
+      { cwd, env, encoding: "utf8", timeout: 1500, maxBuffer: 65536, windowsHide: true },
+      (error, stdout, stderr) => resolve2({
+        code: error ? typeof error.code === "number" ? error.code : -1 : 0,
+        text: (stdout || "").replace(/\r?\n$/, ""),
+        error: stderr || ""
+      })
+    );
+    child.stdin?.on("error", () => {
+    });
+    child.stdin?.end();
+  });
+}
+async function readReaderSourceContext(projectRoot2) {
+  const fallback = { projectRoot: projectRoot2, status: "unavailable" };
+  try {
+    const top = await git$1(projectRoot2, ["rev-parse", "--show-toplevel"]);
+    if (top.code !== 0) return { ...fallback, status: /not a git repository/i.test(top.error) ? "not-git" : "unavailable" };
+    const [directory2, common, branch, head] = await Promise.all([
+      git$1(projectRoot2, ["rev-parse", "--absolute-git-dir"]),
+      git$1(projectRoot2, ["rev-parse", "--path-format=absolute", "--git-common-dir"]),
+      git$1(projectRoot2, ["symbolic-ref", "--quiet", "--short", "HEAD"]),
+      git$1(projectRoot2, ["rev-parse", "--verify", "HEAD"])
+    ]);
+    if (directory2.code || common.code || !top.text || !directory2.text || !common.text || branch.code !== 0 && branch.code !== 1 || !branch.text && !/^[a-f0-9]{40,64}$/.test(head.text)) return fallback;
+    const [gitDir, commonDir] = await Promise.all([fs$8.realpath(directory2.text), fs$8.realpath(common.text)]);
+    const repositoryRoot = top.text;
+    return {
+      projectRoot: projectRoot2,
+      status: "ready",
+      repositoryName: path__namespace.basename(repositoryRoot),
+      repositoryRoot,
+      worktreeRoot: top.text,
+      worktree: gitDir === commonDir ? "main" : "linked",
+      ...branch.code === 0 && branch.text ? { branch: branch.text } : {},
+      .../^[a-f0-9]{40,64}$/.test(head.text) ? { commit: head.text } : {}
+    };
+  } catch {
+    return fallback;
   }
 }
 const FIGURE_CSP = [
@@ -1792,7 +1846,7 @@ class PublicationReaderApi {
     return job;
   }
 }
-const fs$6 = require("node:fs/promises");
+const fs$7 = require("node:fs/promises");
 const PUBLICATION_PDF_RUNTIME_VERSION = "6.4.299";
 const MAX_RUNTIME_BYTES = 8 * 1024 * 1024;
 const MAX_MANIFEST_BYTES$1 = 128 * 1024;
@@ -1806,9 +1860,9 @@ class PublicationPdfRuntimeError extends Error {
   }
 }
 async function boundedRead$1(root, name, limit2) {
-  const file = await publication.safePath(root, name), stat = await fs$6.stat(file);
+  const file = await publication.safePath(root, name), stat = await fs$7.stat(file);
   if (!stat.isFile() || stat.size > limit2) throw new Error("Invalid PDF preview runtime asset size.");
-  const bytes = await fs$6.readFile(file);
+  const bytes = await fs$7.readFile(file);
   if (bytes.length !== stat.size || bytes.length > limit2) throw new Error("PDF preview runtime changed while reading.");
   return bytes;
 }
@@ -1865,7 +1919,7 @@ async function readFormulaRuntime(staticRoot, requested) {
     throw new FormulaRuntimeError("The bundled formula renderer is unavailable or changed. Reopen the Reader after updating its local plugin.", 503);
   }
 }
-const fs$5 = require("node:fs/promises");
+const fs$6 = require("node:fs/promises");
 const path = require("node:path");
 const os$2 = require("node:os");
 const { spawn: spawn$3 } = require("node:child_process");
@@ -2031,7 +2085,7 @@ async function lakeEnvironment(cwd, toolchainRoot, boundaries, operation) {
       let candidate = path.resolve(cwd, entry), resolved;
       for (let depth = 0; depth < 128; depth++) {
         try {
-          resolved = await fs$5.realpath(candidate);
+          resolved = await fs$6.realpath(candidate);
           break;
         } catch (error) {
           if (error?.code !== "ENOENT") throw error;
@@ -2077,16 +2131,16 @@ class LeanLanguageConnection {
     if (process.platform === "win32") throw new Error("Read-only offline Lean language sessions are unavailable on this platform.");
     const environment2 = await lakeEnvironment(cwd, toolchainRoot, [cwd, toolchainRoot, ...dependencies2], operation);
     operation.check();
-    this.temporary = await fs$5.mkdtemp(path.join(os$2.tmpdir(), "math-workspace-lean-language-"));
+    this.temporary = await fs$6.mkdtemp(path.join(os$2.tmpdir(), "math-workspace-lean-language-"));
     const launcher = path.join(this.temporary, "lake");
     const entry = path.join(this.temporary, "lake.cjs");
     const script = `const {spawnSync}=require('node:child_process');
 const r=spawnSync(${JSON.stringify(path.join(toolchainRoot, "bin", "lake"))},['--offline','--no-build','--no-cache',...process.argv.slice(2)],{stdio:'inherit',env:process.env});
 process.exit(r.status ?? 1);
 `;
-    await fs$5.writeFile(entry, script, { mode: 384 });
+    await fs$6.writeFile(entry, script, { mode: 384 });
     const quote = (value) => `'${value.replace(/'/g, `'\\''`)}'`;
-    await fs$5.writeFile(launcher, `#!/bin/sh
+    await fs$6.writeFile(launcher, `#!/bin/sh
 exec ${quote(process.execPath)} ${quote(entry)} "$@"
 `, { mode: 448 });
     this.child = readonlySpawn(path.join(toolchainRoot, "bin", "lean"), ["--server", "-M4096"], {
@@ -2274,7 +2328,7 @@ exec ${quote(process.execPath)} ${quote(entry)} "$@"
       }
       await killProcessTree(this.child, this.ownedProcesses);
       this.fail(new Error("Lean language session closed."));
-      if (this.temporary) await fs$5.rm(this.temporary, { recursive: true, force: true });
+      if (this.temporary) await fs$6.rm(this.temporary, { recursive: true, force: true });
     })();
     return this.closing;
   }
@@ -4844,7 +4898,7 @@ async function dispatchReaderLocation(rootPath, location, stateFilePath = defaul
   if (failed.size) await writeState(stateFilePath, state.instances.filter((item2) => !failed.has(item2.url)));
   return void 0;
 }
-const fs$4 = require("node:fs/promises");
+const fs$5 = require("node:fs/promises");
 const nodeFs$2 = require("node:fs");
 const kinds = /* @__PURE__ */ new Set(["chapter", "front-matter", "back-matter", "continued"]);
 const controls = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
@@ -4863,7 +4917,7 @@ function relativeDirectory(value) {
 async function safePath(root, relative) {
   relativeDirectory(relative);
   let current = root;
-  if ((await fs$4.lstat(current)).isSymbolicLink() || !(await fs$4.stat(current)).isDirectory()) {
+  if ((await fs$5.lstat(current)).isSymbolicLink() || !(await fs$5.stat(current)).isDirectory()) {
     throw new Error("The manuscript project root must be a real directory.");
   }
   if (relative === ".") return current;
@@ -4871,7 +4925,7 @@ async function safePath(root, relative) {
   for (let index = 0; index < parts.length; index++) {
     current = path__namespace.join(current, parts[index]);
     try {
-      const stat = await fs$4.lstat(current);
+      const stat = await fs$5.lstat(current);
       if (stat.isSymbolicLink()) throw new Error("Manuscript paths cannot follow symbolic links.");
       if (index < parts.length - 1 && !stat.isDirectory()) throw new Error("A manuscript parent path is not a directory.");
     } catch (error) {
@@ -4882,7 +4936,7 @@ async function safePath(root, relative) {
 }
 async function readSource(root, relative) {
   const file = await safePath(root, relative);
-  const handle = await fs$4.open(file, nodeFs$2.constants.O_RDONLY | (nodeFs$2.constants.O_NOFOLLOW || 0));
+  const handle = await fs$5.open(file, nodeFs$2.constants.O_RDONLY | (nodeFs$2.constants.O_NOFOLLOW || 0));
   try {
     if (!(await handle.stat()).isFile()) throw new Error("Manuscript inputs must be regular files.");
     return await handle.readFile("utf8");
@@ -4893,7 +4947,7 @@ async function readSource(root, relative) {
 async function projectRoot(rootPath) {
   const root = path__namespace.resolve(rootPath);
   await safePath(root, ".");
-  return fs$4.realpath(root);
+  return fs$5.realpath(root);
 }
 function probePage(directory2, config2) {
   const filePath = directory2 === "." ? "01-manuscript-probe.md" : `${directory2}/01-manuscript-probe.md`;
@@ -4947,7 +5001,7 @@ async function readSnapshot(rootPath) {
   const documents = [];
   const visit = async (directory2) => {
     const absolute = await safePath(root, directory2);
-    const children = (await fs$4.readdir(absolute, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name));
+    const children = (await fs$5.readdir(absolute, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name));
     for (const child of children) {
       const filePath = directory2 === "." ? child.name : `${directory2}/${child.name}`;
       if (publication.shouldExcludeScanPath(filePath, config2) || publication.isHardIgnoredDirectory(child.name)) continue;
@@ -5035,7 +5089,7 @@ async function planFromSnapshot(snapshot, rawInput) {
   const existingFile = continued?.filePath || collision?.filePath;
   if (existingFile) {
     const absolute = await safePath(snapshot.root, existingFile);
-    if (!(await fs$4.lstat(absolute)).isFile()) throw new Error("The manuscript filename is already occupied by a non-file path.");
+    if (!(await fs$5.lstat(absolute)).isFile()) throw new Error("The manuscript filename is already occupied by a non-file path.");
   }
   return {
     kind: input.kind,
@@ -5065,7 +5119,7 @@ async function createManuscriptPage(rootPath, input, options = {}) {
   let lock;
   for (let attempt = 0; !lock; attempt++) {
     try {
-      lock = await fs$4.open(lockPath, "wx", 384);
+      lock = await fs$5.open(lockPath, "wx", 384);
     } catch (error) {
       if (error.code !== "EEXIST") throw error;
       if (attempt >= 150) throw new Error("Another page creation owns .math-workspace/create-page.lock. Retry after it finishes; inspect the lock after an interrupted operation.");
@@ -5096,25 +5150,25 @@ async function createManuscriptPage(rootPath, input, options = {}) {
     const absoluteDirectory = await safePath(root, directory2);
     if (directory2 !== ".") {
       try {
-        await fs$4.mkdir(absoluteDirectory);
+        await fs$5.mkdir(absoluteDirectory);
       } catch (error) {
         if (error.code !== "EEXIST") throw error;
       }
-      if (!(await fs$4.lstat(await safePath(root, directory2))).isDirectory()) throw new Error("The manuscript destination is not a directory.");
+      if (!(await fs$5.lstat(await safePath(root, directory2))).isDirectory()) throw new Error("The manuscript destination is not a directory.");
     }
     const destination = await safePath(root, plan.filePath);
     const temporary = path__namespace.join(absoluteDirectory, `.create-page-${crypto$1.randomBytes(12).toString("hex")}.tmp`);
     try {
-      await fs$4.writeFile(temporary, content, { flag: "wx", mode: 420 });
+      await fs$5.writeFile(temporary, content, { flag: "wx", mode: 420 });
       await safePath(root, plan.filePath);
-      await fs$4.link(temporary, destination);
+      await fs$5.link(temporary, destination);
     } finally {
-      await fs$4.rm(temporary, { force: true });
+      await fs$5.rm(temporary, { force: true });
     }
     return { ...plan, created: true, id: id2 };
   } finally {
     await lock.close();
-    await fs$4.rm(lockPath, { force: true });
+    await fs$5.rm(lockPath, { force: true });
   }
 }
 class ReaderCreatePageError extends Error {
@@ -5166,7 +5220,7 @@ async function handleReaderCreatePageRoute(root, method, pathname, query) {
   }
   throw new ReaderCreatePageError(404, "Page creation preview route not found.");
 }
-const fs$3 = require("node:fs/promises");
+const fs$4 = require("node:fs/promises");
 const { execFile } = require("node:child_process");
 const { createHash: createHash$1 } = require("node:crypto");
 const os$1 = require("node:os");
@@ -5190,7 +5244,7 @@ function git(cwd, args, input) {
 async function readReaderGitFileChanges(root, documents) {
   const unavailable = { status: "unavailable", files: {} };
   try {
-    const realRoot = await fs$3.realpath(root);
+    const realRoot = await fs$4.realpath(root);
     const top = await git(realRoot, ["rev-parse", "--show-toplevel"]);
     if (top.code !== 0) return { ...unavailable, status: top.code === 128 ? "not-git" : "unavailable" };
     const repository = top.stdout.replace(/\r?\n$/, "");
@@ -5263,8 +5317,8 @@ async function readReaderGitChanges(root, filePath, content) {
   let temporary;
   try {
     if (!filePath || path__namespace.isAbsolute(filePath) || filePath.split(/[\\/]/).some((part) => part === "..") || content.length > 2 * 1024 * 1024) return result;
-    const realRoot = await fs$3.realpath(root), file = await fs$3.realpath(path__namespace.join(root, filePath));
-    if (path__namespace.relative(realRoot, file).startsWith("..") || await fs$3.readFile(file, "utf8") !== content) return { ...result, status: "stale" };
+    const realRoot = await fs$4.realpath(root), file = await fs$4.realpath(path__namespace.join(root, filePath));
+    if (path__namespace.relative(realRoot, file).startsWith("..") || await fs$4.readFile(file, "utf8") !== content) return { ...result, status: "stale" };
     const top = await git(realRoot, ["rev-parse", "--show-toplevel"]);
     if (top.code !== 0) return { ...result, status: top.code === 128 ? "not-git" : "unavailable" };
     const repository = top.stdout.replace(/\r?\n$/, ""), relative = path__namespace.relative(repository, file).split(path__namespace.sep).join("/");
@@ -5286,9 +5340,9 @@ async function readReaderGitChanges(root, filePath, content) {
     result.commit = commit;
     result.hunks = [];
     if (previous.stdout !== content) {
-      temporary = await fs$3.mkdtemp(path__namespace.join(os$1.tmpdir(), "math-workspace-git-lines-"));
-      await fs$3.writeFile(path__namespace.join(temporary, "before"), previous.stdout);
-      await fs$3.writeFile(path__namespace.join(temporary, "after"), content);
+      temporary = await fs$4.mkdtemp(path__namespace.join(os$1.tmpdir(), "math-workspace-git-lines-"));
+      await fs$4.writeFile(path__namespace.join(temporary, "before"), previous.stdout);
+      await fs$4.writeFile(path__namespace.join(temporary, "after"), content);
       const diff = await git(temporary, ["diff", "--no-index", "--no-ext-diff", "--no-textconv", "--no-color", "--text", "--unified=0", "--ignore-cr-at-eol", "--", "before", "after"]);
       if (diff.code !== 0 && diff.code !== 1) return { ...result, status: "unavailable" };
       for (const match of diff.stdout.matchAll(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm)) {
@@ -5299,14 +5353,14 @@ async function readReaderGitChanges(root, filePath, content) {
         else result.deletions.push({ afterLine: startLine, count: beforeCount });
       }
     }
-    if (await fs$3.readFile(file, "utf8") !== content || (await git(realRoot, ["rev-parse", "--verify", "HEAD"])).stdout.trim() !== commit) return { ...result, status: "stale", ranges: [], deletions: [] };
+    if (await fs$4.readFile(file, "utf8") !== content || (await git(realRoot, ["rev-parse", "--verify", "HEAD"])).stdout.trim() !== commit) return { ...result, status: "stale", ranges: [], deletions: [] };
     cache.set(key, result);
     if (cache.size > 64) cache.delete(cache.keys().next().value);
     return result;
   } catch {
     return { ...result, status: "unavailable", ranges: [], deletions: [] };
   } finally {
-    if (temporary) await fs$3.rm(temporary, { recursive: true, force: true });
+    if (temporary) await fs$4.rm(temporary, { recursive: true, force: true });
   }
 }
 async function readReaderGitPrevious(root, filePath, content) {
@@ -5314,13 +5368,13 @@ async function readReaderGitPrevious(root, filePath, content) {
   const result = { filePath, sourceHash: changes.sourceHash, status: changes.status, baseline: changes.baseline, commit: changes.commit, hunks: changes.hunks };
   if (changes.status !== "ready" || changes.baseline === "new-file") return result;
   try {
-    const realRoot = await fs$3.realpath(root), file = await fs$3.realpath(path__namespace.join(root, filePath));
+    const realRoot = await fs$4.realpath(root), file = await fs$4.realpath(path__namespace.join(root, filePath));
     const top = await git(realRoot, ["rev-parse", "--show-toplevel"]);
     if (top.code !== 0) return { ...result, status: "unavailable" };
     const relative = path__namespace.relative(top.stdout.replace(/\r?\n$/, ""), file).split(path__namespace.sep).join("/");
     const before = await git(realRoot, ["cat-file", "blob", `${changes.commit}:${relative}`]);
     if (before.code !== 0) return { ...result, status: "unavailable" };
-    if (await fs$3.readFile(file, "utf8") !== content || (await git(realRoot, ["rev-parse", "--verify", "HEAD"])).stdout.trim() !== changes.commit) return { ...result, status: "stale" };
+    if (await fs$4.readFile(file, "utf8") !== content || (await git(realRoot, ["rev-parse", "--verify", "HEAD"])).stdout.trim() !== changes.commit) return { ...result, status: "stale" };
     return { ...result, content: before.stdout };
   } catch {
     return { ...result, status: "unavailable" };
@@ -5731,6 +5785,7 @@ function stateProjection(snapshot, rootPath) {
     revision: snapshot.revision,
     refreshedAt: snapshot.refreshedAt,
     rootName: path__namespace.basename(rootPath),
+    rootPath,
     projectId: createHash("sha256").update(rootPath).digest("hex"),
     mode: snapshot.state.mode || "workspace",
     initialPagePath: snapshot.state.initialPagePath,
@@ -5758,6 +5813,7 @@ async function readerStateProjection(workspace, rootPath, projects, requestToken
     revision: 0,
     refreshedAt: "",
     rootName: "",
+    ...rootPath ? { rootPath } : {},
     language: "zh",
     pages: [],
     definitions: [],
@@ -6095,6 +6151,24 @@ data: ${JSON.stringify(value)}
           return;
         }
         sendJson(response, 200, await readerStateProjection(workspace, rootPath, projects, requestToken, configurationError));
+        return;
+      }
+      if (url2.pathname === "/api/source-context") {
+        if (request.method !== "GET") {
+          sendText(response, 405, "Math Workspace is read-only.");
+          return;
+        }
+        const selectedRoot = rootPath;
+        if (!selectedRoot) {
+          sendJson(response, 200, { projectRoot: "", status: "unavailable" });
+          return;
+        }
+        const context = await readReaderSourceContext(selectedRoot);
+        if (rootPath !== selectedRoot || projectChanging) {
+          sendText(response, 409, "The reading folder changed.");
+          return;
+        }
+        sendJson(response, 200, context);
         return;
       }
       if (url2.pathname === "/api/events") {
@@ -27183,43 +27257,103 @@ class WorkspaceQueries {
     throw new Error("No Math Workspace project was found at or above that path. Run `math-workspace init` first.");
   }
 }
+const { randomUUID } = require("node:crypto");
+const fs$3 = require("node:fs/promises");
 const { fetch, AbortController: AbortController$1, TextDecoder } = globalThis;
 class ReaderAppGateway {
-  constructor(defaultRoot) {
+  constructor(defaultRoot, startReader = startReaderServer) {
     this.defaultRoot = defaultRoot;
+    this.startReader = startReader;
     this.closed = false;
     this.views = /* @__PURE__ */ new Map();
+    this.attempts = /* @__PURE__ */ new Map();
     this.creating = /* @__PURE__ */ new Map();
+    this.session = randomUUID();
+    this.launchSequence = 0;
+    this.retiring = /* @__PURE__ */ new Set();
+    this.closedViews = /* @__PURE__ */ new Set();
   }
-  async open(key, projectRoot2, launcher = false, pagePath) {
+  issueOpenRequest() {
+    return { session: this.session, sequence: ++this.launchSequence };
+  }
+  async open(key, projectRoot2, launcher = false, pagePath, request, resume = false, failed = false) {
     if (this.closed) throw new Error("Math Workspace panel is closed.");
     if (!/^[a-f0-9]{32}$/.test(key)) throw new Error("Invalid Reader view identity.");
-    if (!this.views.has(key)) {
-      let pending = this.creating.get(key);
-      if (!pending) {
-        if (this.views.size + this.creating.size >= 16) throw new Error("Close an unused Math Workspace panel before opening another.");
-        pending = this.create(key, projectRoot2, launcher, pagePath);
-        this.creating.set(key, pending);
-      }
-      try {
-        await pending;
-      } finally {
-        this.creating.delete(key);
+    if (this.closedViews.has(key)) throw new Error("Math Workspace panel is closed.");
+    if (request && (request.session !== this.session || !Number.isSafeInteger(request.sequence) || request.sequence < 1 || request.sequence > this.launchSequence)) throw new Error("Reader opening request expired. Open the document again.");
+    const previous = this.attempts.get(key);
+    const target = JSON.stringify([projectRoot2 || "", launcher, pagePath || "", failed]);
+    if (request && previous?.request?.session === request.session) {
+      if (request.sequence < previous.request.sequence) throw new Error("Reader opening request was superseded.");
+      if (request.sequence === previous.request.sequence) {
+        if (previous.target !== target) throw new Error("Reader opening request target changed.");
+        if (previous.pending) return previous.pending;
+        return { ready: !failed && this.views.has(key) };
       }
     }
-    return { ready: true };
+    if (!request && previous?.target === target && this.views.has(key)) return { ready: true };
+    if (resume && this.views.has(key)) return { ready: true };
+    if (!this.views.has(key) && !this.creating.has(key) && (/* @__PURE__ */ new Set([...this.views.keys(), ...this.creating.keys()])).size >= 16) {
+      throw new Error("Close an unused Math Workspace panel before opening another.");
+    }
+    const attempt = { generation: (previous?.generation || 0) + 1, request, target };
+    this.attempts.set(key, attempt);
+    if (failed) {
+      attempt.pending = Promise.resolve({ ready: false });
+      return attempt.pending;
+    }
+    const pending = this.replace(key, attempt, projectRoot2, launcher, pagePath);
+    attempt.pending = pending;
+    if (!this.creating.has(key)) this.creating.set(key, /* @__PURE__ */ new Set());
+    this.creating.get(key).add(pending);
+    try {
+      return await pending;
+    } finally {
+      this.creating.get(key)?.delete(pending);
+      if (!this.creating.get(key)?.size) this.creating.delete(key);
+    }
   }
-  async create(key, projectRoot2, launcher = false, pagePath) {
+  async replace(key, attempt, projectRoot2, launcher = false, pagePath) {
     const requested = projectRoot2 || (launcher ? void 0 : this.defaultRoot);
-    const reader = await startReaderServer({ rootPath: requested ? path__namespace.resolve(requested) : void 0, initialPagePath: pagePath });
-    if (this.closed) {
-      await reader.close();
-      throw new Error("Math Workspace panel is closed.");
+    const target = requested ? await resolveReaderTarget(path__namespace.resolve(requested)) : void 0;
+    if (pagePath) {
+      if (!target || path__namespace.isAbsolute(pagePath) || pagePath.includes("\\") || path__namespace.extname(pagePath).toLowerCase() !== ".md") throw new Error("Choose a Markdown page inside the selected folder.");
+      const page = await fs$3.realpath(path__namespace.resolve(target.rootPath, pagePath));
+      const relative = path__namespace.relative(target.rootPath, page);
+      if (!relative || relative.startsWith(".." + path__namespace.sep) || relative === ".." || path__namespace.isAbsolute(relative) || !(await fs$3.stat(page)).isFile()) throw new Error("Choose a Markdown page inside the selected folder.");
     }
-    const view = { reader, abort: new AbortController$1(), events: [], sequence: 0, listeners: /* @__PURE__ */ new Set() };
+    const reader = await this.startReader({ rootPath: target?.rootPath, initialPagePath: pagePath || target?.pagePath });
+    if (this.closed || this.attempts.get(key) !== attempt) {
+      await reader.close();
+      throw new Error("Reader opening request was superseded.");
+    }
+    const selectedPage = pagePath || target?.pagePath;
+    if (selectedPage && !target?.configurationError) {
+      try {
+        const response = await fetch(reader.url + "/api/page?path=" + encodeURIComponent(selectedPage));
+        if (!response.ok) throw new Error("The selected Markdown page is unavailable in this Reader.");
+        await response.body?.cancel();
+      } catch (error) {
+        await reader.close();
+        throw error;
+      }
+    }
+    if (this.closed || this.attempts.get(key) !== attempt) {
+      await reader.close();
+      throw new Error("Reader opening request was superseded.");
+    }
+    const view = { reader, openedRoot: reader.rootPath, pagePath: selectedPage, abort: new AbortController$1(), events: [], sequence: 0, listeners: /* @__PURE__ */ new Set() };
+    const previous = this.views.get(key);
     this.views.set(key, view);
     void this.watch(view);
-    return view;
+    if (previous) {
+      previous.abort.abort();
+      previous.listeners.forEach((notify) => notify());
+      const retiring = previous.reader.close().catch((error) => console.warn("[math-workspace] Previous Reader close failed", error));
+      this.retiring.add(retiring);
+      void retiring.finally(() => this.retiring.delete(retiring));
+    }
+    return { ready: true };
   }
   async watch(view) {
     while (!view.abort.signal.aborted) {
@@ -27271,7 +27405,10 @@ class ReaderAppGateway {
       return {
         status: 200,
         headers: { "content-type": "application/json" },
-        body: Buffer.from(JSON.stringify({ projectRoot: view.reader.rootPath })).toString("base64")
+        body: Buffer.from(JSON.stringify({
+          projectRoot: view.reader.rootPath,
+          ...view.openedRoot === view.reader.rootPath && view.pagePath ? { pagePath: view.pagePath } : {}
+        })).toString("base64")
       };
     }
     const allowedHeaders = {};
@@ -27280,6 +27417,7 @@ class ReaderAppGateway {
     }
     const response = await fetch(view.reader.url + route, { method, headers: allowedHeaders, body, signal: view.abort.signal });
     const bytes = Buffer.from(await response.arrayBuffer());
+    if (this.views.get(key) !== view) throw new Error("Reader opening request was superseded.");
     if (bytes.length > 16 * 1024 * 1024) throw new Error("Reader response is too large.");
     const responseHeaders = {};
     for (const name of ["content-type", "content-security-policy"]) {
@@ -27306,18 +27444,22 @@ class ReaderAppGateway {
     return { cursor: view.sequence, events };
   }
   async closeView(key) {
-    await this.creating.get(key)?.catch(() => void 0);
+    this.closedViews.add(key);
+    this.attempts.delete(key);
     const view = this.views.get(key);
-    if (!view) return;
     this.views.delete(key);
-    view.abort.abort();
-    view.listeners.forEach((notify) => notify());
-    await view.reader.close();
+    if (view) {
+      view.abort.abort();
+      view.listeners.forEach((notify) => notify());
+      await view.reader.close();
+    }
+    await Promise.allSettled([...this.creating.get(key) || []]);
   }
   async close() {
     this.closed = true;
-    await Promise.allSettled([...this.creating.values()]);
+    await Promise.allSettled([...this.creating.values()].flatMap((pending) => [...pending]));
     await Promise.allSettled([...this.views.keys()].map((key) => this.closeView(key)));
+    await Promise.allSettled([...this.retiring]);
   }
 }
 async function readerAppHtml() {
@@ -27471,6 +27613,7 @@ const { fileURLToPath } = require("node:url");
 const RESOURCE_URI = "ui://math-workspace/reader-v2.html";
 function registerReaderApp(server, defaultRoot) {
   const gateway = new ReaderAppGateway(defaultRoot);
+  const openRequest = objectType({ session: stringType().uuid(), sequence: numberType().int().positive() }).optional();
   server.registerResource("math-workspace-reader", RESOURCE_URI, {
     title: "Math Workspace",
     mimeType: "text/html;profile=mcp-app",
@@ -27507,6 +27650,7 @@ function registerReaderApp(server, defaultRoot) {
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     _meta: { ui: { resourceUri: RESOURCE_URI }, "openai/ui": { entrypoints: [{ type: "file", extensions: [".md"] }] } }
   }, async (_input, extra) => {
+    const request = gateway.issueOpenRequest();
     try {
       const context = extra._meta?.["openai/resource"];
       const selected = context && typeof context === "object" && !Array.isArray(context) ? context.path : void 0;
@@ -27518,10 +27662,10 @@ function registerReaderApp(server, defaultRoot) {
       return {
         content: [{ type: "text", text: "Math Workspace Reader is ready." }],
         structuredContent: { ready: true },
-        _meta: { reader: { launcher: false, projectRoot: target.rootPath, pagePath: target.pagePath } }
+        _meta: { reader: { launcher: false, projectRoot: target.rootPath, pagePath: target.pagePath }, readerOpenRequest: request }
       };
     } catch (error) {
-      return { isError: true, content: [{ type: "text", text: error instanceof Error ? error.message : String(error) }] };
+      return { isError: true, _meta: { readerOpenRequest: request }, content: [{ type: "text", text: error instanceof Error ? error.message : String(error) }] };
     }
   });
   for (const entrypoint of ["global", "thread"]) {
@@ -27535,6 +27679,7 @@ function registerReaderApp(server, defaultRoot) {
         "openai/ui": { entrypoints: [{ type: entrypoint }] }
       }
     }, async (input, extra) => {
+      const request = gateway.issueOpenRequest();
       try {
         let requested = input.projectRoot || await currentProject(extra._meta, extra.signal);
         if (requested && !path__namespace.isAbsolute(requested)) {
@@ -27552,22 +27697,39 @@ function registerReaderApp(server, defaultRoot) {
         return {
           content: [{ type: "text", text: "Math Workspace Reader is ready." }],
           structuredContent: { ready: true },
-          _meta: { reader }
+          _meta: { reader, readerOpenRequest: request }
         };
       } catch (error) {
-        return { isError: true, content: [{ type: "text", text: error instanceof Error ? error.message : String(error) }] };
+        return { isError: true, _meta: { readerOpenRequest: request }, content: [{ type: "text", text: error instanceof Error ? error.message : String(error) }] };
       }
     });
   }
   server.registerTool("reader_view", {
     title: "Open a Reader view",
     description: "Create or resume this MCP App instance’s independent local Reader.",
-    inputSchema: { viewKey: stringType().regex(/^[a-f0-9]{32}$/), projectRoot: projectRoot2, pagePath, scrollTop: numberType().nonnegative().optional(), launcher: booleanType().optional() },
+    inputSchema: {
+      viewKey: stringType().regex(/^[a-f0-9]{32}$/),
+      projectRoot: projectRoot2,
+      pagePath,
+      scrollTop: numberType().nonnegative().optional(),
+      launcher: booleanType().optional(),
+      openRequest,
+      resume: booleanType().optional(),
+      failed: booleanType().optional()
+    },
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     _meta: { ui: { visibility: ["app"] } }
-  }, async ({ viewKey, projectRoot: projectRoot22, pagePath: pagePath2, scrollTop, launcher }) => {
+  }, async ({ viewKey, projectRoot: projectRoot22, pagePath: pagePath2, scrollTop, launcher, openRequest: openRequest2, resume, failed }) => {
     try {
-      return { content: [], structuredContent: await gateway.open(viewKey, projectRoot22, launcher, pagePath2) };
+      return { content: [], structuredContent: await gateway.open(
+        viewKey,
+        projectRoot22,
+        launcher,
+        pagePath2,
+        openRequest2 ? { session: openRequest2.session, sequence: openRequest2.sequence } : void 0,
+        resume,
+        failed
+      ) };
     } catch (error) {
       return { isError: true, content: [{ type: "text", text: error instanceof Error ? error.message : String(error) }] };
     }
@@ -29108,7 +29270,9 @@ function compileFormalMarkdownContent(content, sourceFilePath, state, options = 
   const codeFence = new publication.MarkdownFence();
   const linkTargetMode = options.linkTargetMode || "root";
   const compiled = lines2.map((line, index) => {
-    if (codeFence.consume(line) || line.trim() && !literalLines[index]?.trim()) return line;
+    if (codeFence.consume(line)) return line;
+    if (publication.exampleEndMarkerKind(line)) return "";
+    if (line.trim() && !literalLines[index]?.trim()) return line;
     const markerCompiled = compileFormalMarkerLine(publication.staticFigureMarkdown(line), state);
     return splitProtectedInlineSegments(markerCompiled).map((part) => {
       if (part.kind === "code") return part.text;
@@ -29847,7 +30011,7 @@ async function renderPdfFile(inputMarkdownPath, outputPdfPath, options) {
   let layoutInput = "";
   try {
     const source = await fs__namespace.readFile(inputMarkdownPath, "utf8");
-    const formatted = figureMarkdownForPdf(noteMarkdownForPdf(source));
+    const formatted = figureMarkdownForPdf(noteMarkdownForPdf(publication.stripExampleEndMarkers(source)));
     if (formatted !== source) {
       layoutInput = path__namespace.join(path__namespace.dirname(inputMarkdownPath), `.${path__namespace.basename(inputMarkdownPath)}.layout-${process.pid}-${Date.now()}.md`);
       await fs__namespace.writeFile(layoutInput, formatted, "utf8");
