@@ -2,7 +2,7 @@
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 const fs = require("node:fs/promises");
 const path = require("node:path");
-const publication = require("./index-BlV5y1xh.js");
+const publication = require("./index-CSaSdhyf.js");
 function _interopNamespaceDefault(e) {
   const n = Object.create(null, { [Symbol.toStringTag]: { value: "Module" } });
   if (e) {
@@ -166,7 +166,7 @@ async function recordPublishedDocumentMilestones(root, profileId, buildId) {
   if (!receipt) throw new Error("No publication acknowledgement binds this frozen build.");
   const manifest = JSON.parse((await store.artifact(profileId, buildId, "manifest.json")).toString("utf8"));
   const config = JSON.parse(await fs__namespace.readFile(await publication.documentSafePath(root, ".math-workspace/config.json"), "utf8"));
-  const { readDocumentState, updateDocumentState } = await Promise.resolve().then(() => require("./index-BlV5y1xh.js")).then((n) => n.documentState);
+  const { readDocumentState, updateDocumentState } = await Promise.resolve().then(() => require("./index-CSaSdhyf.js")).then((n) => n.documentState);
   const selected = [...new Set([...manifest.plan.selected.map((page) => page.path), ...manifest.plan.frontMatter.map((item) => item.file), ...manifest.plan.backMatter.map((item) => item.file)].filter(Boolean))];
   let count = 0;
   for (const filePath of selected) {
