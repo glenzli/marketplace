@@ -10265,27 +10265,42 @@ function normalizedRecord(value) {
 function sourceHash(content) {
   return crypto.createHash("sha256").update(content).digest("hex");
 }
-function configuredCollections(config2) {
+function normalizeCollectionRule(item, used) {
+  const id = typeof item.id === "string" ? item.id.trim() : "";
+  const include = Array.isArray(item.include) ? item.include.map(normalizedRelativePath).filter(Boolean) : [];
+  if (!id || id.length > 80 || used.has(id) || !include.length) return void 0;
+  used.add(id);
+  const title = typeof item.title === "string" && item.title.trim() ? item.title.trim().slice(0, 120) : id;
+  return { id, title, include: [...new Set(include)] };
+}
+function documentCollections(config2) {
   const raw = Array.isArray(config2?.documents?.collections) ? config2.documents.collections : [];
   const used = /* @__PURE__ */ new Set();
   const collections = [];
   for (const candidate of raw) {
     if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) continue;
     const item = candidate;
-    const id = typeof item.id === "string" ? item.id.trim() : "";
-    const mode = item.mode;
-    const include = Array.isArray(item.include) ? item.include.map(normalizedRelativePath).filter(Boolean) : [];
-    if (!id || id.length > 80 || used.has(id) || mode !== "draft" || include.length === 0) continue;
-    used.add(id);
-    const title = typeof item.title === "string" && item.title.trim() ? item.title.trim().slice(0, 120) : id;
-    collections.push({ id, title, mode, include: [...new Set(include)] });
+    if (item.mode !== "draft") continue;
+    const collection = normalizeCollectionRule(item, used);
+    if (!collection) continue;
+    const groups = [];
+    const groupIds = /* @__PURE__ */ new Set();
+    for (const candidate2 of Array.isArray(item.groups) ? item.groups : []) {
+      if (!candidate2 || typeof candidate2 !== "object" || Array.isArray(candidate2)) continue;
+      const group = normalizeCollectionRule(candidate2, groupIds);
+      if (group) groups.push(group);
+    }
+    collections.push({ ...collection, mode: "draft", groups });
   }
   return collections;
 }
-function documentCollectionForPath(filePath, config2) {
+function findDocumentCollection(filePath, collections) {
   const normalized = normalizedRelativePath(filePath);
   if (!normalized) return void 0;
-  return configuredCollections(config2).find((collection) => collection.include.some((pattern) => pathPatternMatches(normalized, pattern)));
+  return collections.find((collection) => collection.include.some((pattern) => pathPatternMatches(normalized, pattern)));
+}
+function documentCollectionForPath(filePath, config2) {
+  return findDocumentCollection(filePath, documentCollections(config2));
 }
 function collectionMayContainPath(directoryPath, collection) {
   const directory = normalizedRelativePath(directoryPath);
@@ -10336,8 +10351,9 @@ async function readDocumentState(rootPath, config2, documents) {
   const { stateFile, records } = await readRecords(rootPath, config2);
   const state = emptyState(stateFile);
   state.records = records;
+  const collections = documentCollections(config2);
   documents.forEach((content, filePath) => {
-    const collection = documentCollectionForPath(filePath, config2);
+    const collection = findDocumentCollection(filePath, collections);
     const record = collection ? void 0 : records[filePath];
     const checkpoint = record?.checkpoint;
     const contentHash = sourceHash(content);
@@ -10400,7 +10416,9 @@ const documentState = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defin
   __proto__: null,
   collectionMayContainPath,
   documentCollectionForPath,
+  documentCollections,
   documentStateRelativePath,
+  findDocumentCollection,
   isHardIgnoredDirectory,
   readDocumentState,
   updateDocumentState
@@ -10441,8 +10459,7 @@ async function collectMarkdownFiles(rootPath, config2, directory = rootPath, fil
   }
   return files.sort((left, right) => toPosix(path__namespace.relative(rootPath, left)).localeCompare(toPosix(path__namespace.relative(rootPath, right))));
 }
-async function collectDraftMarkdownFiles(rootPath, config2, directory = rootPath, files = [], budget, inputs) {
-  const collections = Array.isArray(config2?.documents?.collections) ? config2.documents.collections : [];
+async function collectDraftMarkdownFiles(rootPath, collections, directory = rootPath, files = [], budget, inputs) {
   if (!collections.length) return files;
   await inputs?.track(directory);
   const entries = await fs__namespace.readdir(directory, { withFileTypes: true });
@@ -10454,11 +10471,11 @@ async function collectDraftMarkdownFiles(rootPath, config2, directory = rootPath
     if (entry.isDirectory()) {
       const collectionCouldContain = collections.some((collection) => collectionMayContainPath(relativePath, collection));
       if (collectionCouldContain) {
-        await collectDraftMarkdownFiles(rootPath, config2, absolutePath, files, budget, inputs);
+        await collectDraftMarkdownFiles(rootPath, collections, absolutePath, files, budget, inputs);
       }
       continue;
     }
-    if (entry.isFile() && entry.name.toLowerCase().endsWith(".md") && documentCollectionForPath(relativePath, config2)) {
+    if (entry.isFile() && entry.name.toLowerCase().endsWith(".md") && findDocumentCollection(relativePath, collections)) {
       files.push(absolutePath);
     }
   }
@@ -10482,11 +10499,12 @@ async function loadWorkspaceSnapshot(rootPath, revision = 1, options = {}) {
   const inputs = options.inputs;
   await inputs?.track(path__namespace.join(resolvedRoot, ".math-workspace/config.json"));
   const config2 = await readConfig(resolvedRoot);
+  const collections = documentCollections(config2);
   await Promise.all(["definitions.json", "symbols.json", "lean-contracts.json", "lean-build.json", "lean-dependency-graph.json"].map((file) => inputs?.track(path__namespace.join(resolvedRoot, ".math-workspace", file))));
   if (options.trackDocumentState !== false) await inputs?.track(path__namespace.join(resolvedRoot, documentStateRelativePath(config2)));
   const [formalFiles, draftFiles] = await Promise.all([
     collectMarkdownFiles(resolvedRoot, config2, resolvedRoot, [], void 0, inputs),
-    collectDraftMarkdownFiles(resolvedRoot, config2, resolvedRoot, [], void 0, inputs)
+    collectDraftMarkdownFiles(resolvedRoot, collections, resolvedRoot, [], void 0, inputs)
   ]);
   await Promise.all([...formalFiles, ...draftFiles].map((file) => inputs?.track(file)));
   const formalDocuments = await Promise.all(formalFiles.map(async (absolutePath) => ({
@@ -10507,7 +10525,9 @@ async function loadWorkspaceSnapshot(rootPath, revision = 1, options = {}) {
     page.documentMode = "formal";
   });
   const draftPages = draftDocuments.map((document, order) => {
-    const collection = documentCollectionForPath(document.filePath, config2);
+    const collection = findDocumentCollection(document.filePath, collections);
+    const groupOrder = collection?.groups.findIndex((group2) => group2.include.some((pattern) => pathPatternMatches(document.filePath, pattern))) ?? -1;
+    const group = collection?.groups[groupOrder];
     return {
       kind: "draft",
       filePath: document.filePath,
@@ -10515,7 +10535,8 @@ async function loadWorkspaceSnapshot(rootPath, revision = 1, options = {}) {
       order,
       documentMode: "draft",
       documentCollectionId: collection?.id,
-      documentCollectionTitle: collection?.title
+      documentCollectionTitle: collection?.title,
+      ...group ? { documentCollectionGroup: { id: group.id, title: group.title, order: groupOrder } } : {}
     };
   });
   formalState.pages = sortManuscriptPages([...formalState.pages, ...draftPages], "workspace");
@@ -10731,7 +10752,7 @@ class ReaderWorkspace {
     const config2 = this.snapshot.state.config, budget = { entries: SOURCE_EVENT_MAX_ENTRIES };
     const files = [.../* @__PURE__ */ new Set([
       ...await collectMarkdownFiles(this.rootPath, config2, directory, [], budget),
-      ...await collectDraftMarkdownFiles(this.rootPath, config2, directory, [], budget)
+      ...await collectDraftMarkdownFiles(this.rootPath, documentCollections(config2), directory, [], budget)
     ])];
     const current = this.current();
     const expected = [...current.documents.keys()].filter((key) => key.startsWith(prefix));
@@ -12160,7 +12181,7 @@ class LeanReviewService {
     await Promise.all([...this.jobs.values()].map((active) => active.promise));
   }
 }
-const version = "0.13.1";
+const version = "0.13.2";
 const MAX_BYTES$1 = 200 * 1024 * 1024;
 function publicationZip(files, modes = /* @__PURE__ */ new Map()) {
   if (files.size > 1e4) throw new Error("The publication package exceeds 10,000 files.");
@@ -14558,7 +14579,7 @@ class PublicationService {
   }
   async withDocumentMilestones(result, profileId, buildId2) {
     try {
-      const { recordPublishedDocumentMilestones } = await Promise.resolve().then(() => require("./document-history-sources-Cn4oezaq.js"));
+      const { recordPublishedDocumentMilestones } = await Promise.resolve().then(() => require("./document-history-sources-Bf7-DlS7.js"));
       await recordPublishedDocumentMilestones(this.store.root, profileId, buildId2);
     } catch (error2) {
       return { ...result, milestoneWarning: error2 instanceof Error ? error2.message : String(error2) };

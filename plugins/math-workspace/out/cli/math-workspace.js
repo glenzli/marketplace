@@ -3,8 +3,8 @@
 const fs$a = require("node:fs/promises");
 const path$2 = require("node:path");
 const crypto$1 = require("node:crypto");
-const publication = require("./index-CSaSdhyf.js");
-const documentHistorySources = require("./document-history-sources-Cn4oezaq.js");
+const publication = require("./index-CKFhedq9.js");
+const documentHistorySources = require("./document-history-sources-Bf7-DlS7.js");
 const oetConverter = require("./oet-converter-BK6U8GSY.js");
 const process$1 = require("node:process");
 function _interopNamespaceDefault(e) {
@@ -30516,6 +30516,7 @@ class WorkspaceQueries {
   }
 }
 const { randomUUID } = require("node:crypto");
+const { performance } = require("node:perf_hooks");
 const fs$3 = require("node:fs/promises");
 const { fetch, AbortController: AbortController$1, TextDecoder } = globalThis;
 class ReaderAppGateway {
@@ -30532,18 +30533,21 @@ class ReaderAppGateway {
     this.closedViews = /* @__PURE__ */ new Set();
   }
   issueOpenRequest() {
-    return { session: this.session, sequence: ++this.launchSequence };
+    return { session: this.session, sequence: ++this.launchSequence, issuedAt: performance.timeOrigin + performance.now() };
   }
   async open(key, projectRoot2, launcher = false, pagePath, request, resume = false, failed = false) {
     if (this.closed) throw new Error("Math Workspace panel is closed.");
     if (!/^[a-f0-9]{32}$/.test(key)) throw new Error("Invalid Reader view identity.");
     if (this.closedViews.has(key)) throw new Error("Math Workspace panel is closed.");
-    if (request && (request.session !== this.session || !Number.isSafeInteger(request.sequence) || request.sequence < 1 || request.sequence > this.launchSequence)) throw new Error("Reader opening request expired. Open the document again.");
+    if (request && (!Number.isSafeInteger(request.sequence) || request.sequence < 1 || request.session === this.session && request.sequence > this.launchSequence)) throw new Error("Invalid Reader opening request.");
     const previous = this.attempts.get(key);
     const target = JSON.stringify([projectRoot2 || "", launcher, pagePath || "", failed]);
-    if (request && previous?.request?.session === request.session) {
-      if (request.sequence < previous.request.sequence) throw new Error("Reader opening request was superseded.");
-      if (request.sequence === previous.request.sequence) {
+    if (request && previous?.request) {
+      const last = previous.request;
+      const sameSession = request.session === last.session;
+      const earlier = sameSession ? request.sequence < last.sequence : request.issuedAt !== void 0 && last.issuedAt !== void 0 && request.issuedAt < last.issuedAt;
+      if (earlier) throw new Error("Reader opening request was superseded.");
+      if (sameSession && request.sequence === last.sequence) {
         if (previous.target !== target) throw new Error("Reader opening request target changed.");
         if (previous.pending) return previous.pending;
         return { ready: !failed && this.views.has(key) };
@@ -30871,7 +30875,7 @@ const { fileURLToPath } = require("node:url");
 const RESOURCE_URI = "ui://math-workspace/reader-v2.html";
 function registerReaderApp(server, defaultRoot) {
   const gateway = new ReaderAppGateway(defaultRoot);
-  const openRequest = objectType({ session: stringType().uuid(), sequence: numberType().int().positive() }).optional();
+  const openRequest = objectType({ session: stringType().uuid(), sequence: numberType().int().positive(), issuedAt: numberType().finite().nonnegative().optional() }).optional();
   server.registerResource("math-workspace-reader", RESOURCE_URI, {
     title: "Math Workspace",
     mimeType: "text/html;profile=mcp-app",
@@ -30984,7 +30988,7 @@ function registerReaderApp(server, defaultRoot) {
         projectRoot22,
         launcher,
         pagePath2,
-        openRequest2 ? { session: openRequest2.session, sequence: openRequest2.sequence } : void 0,
+        openRequest2 ? { session: openRequest2.session, sequence: openRequest2.sequence, issuedAt: openRequest2.issuedAt } : void 0,
         resume,
         failed
       ) };
