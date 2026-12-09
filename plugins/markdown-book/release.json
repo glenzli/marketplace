@@ -1,11 +1,11 @@
 {
-  "version": "0.8.0",
-  "sourceRevision": "439d1a33245a6f45b827991cc1b6639b5ec52a29",
+  "version": "0.10.0",
+  "sourceRevision": "72b9b72ac94acbb14e8cabdd9ef411eab11f3e25",
   "sourceDirty": false,
-  "treeSha256": "ba55a94a43408d5518b339d75846ffdf6e89cbac22f95c6707f9089d9cfc4a08",
+  "treeSha256": "c44411a9a8b2fdf901339cf5243b0fbc003f2519cc8b7a1534addcb47ea7d055",
   "files": {
     ".codex-plugin/plugin.json": {
-      "sha256": "49396a7cbe00a9ffccac49bed2d58322ddaf2a37d6b201f8d82699c51401edc0",
+      "sha256": "969024d4246e94c8ca95b8af28f52351430c012790eddb0e48e168e2dad8db58",
       "executable": false
     },
     ".mcp.json": {
@@ -17,7 +17,7 @@
       "executable": false
     },
     "README.md": {
-      "sha256": "55c96a3429dde92681021b0b4e216ac73f3f39a11e2549a08e64473ee62d661e",
+      "sha256": "e40142d83a1431b3ecf3aaac2386e97f0a7223f3f4fca18bbb3fc1292cf42b1a",
       "executable": false
     },
     "assets/icon-dark.png": {
@@ -41,7 +41,11 @@
       "executable": true
     },
     "runtime/docs/authoring.md": {
-      "sha256": "48129ca93b91c22a72923e9eb90032c1f5832d5ffc886ab1c1dd962aabc492c5",
+      "sha256": "d3677f5bf6d9609bc466f7b245cce440a70f112eab08c9de7c25b034eecd8aa8",
+      "executable": false
+    },
+    "runtime/docs/book-languages.md": {
+      "sha256": "d75994d54c8fd722c6c287c16374ce23f54d38055ff64723bc886983d0441a4f",
       "executable": false
     },
     "runtime/docs/experiment-sessions.md": {
@@ -49,11 +53,11 @@
       "executable": false
     },
     "runtime/docs/format-v1.en.md": {
-      "sha256": "d31582921f69895b81170a9c5b0e0279755e5340568c25410b07fa9ddbc3257d",
+      "sha256": "f59034d3cb8b3f919a9e469640bd1555bb90604ff78e9f9638f8404b8aa10865",
       "executable": false
     },
     "runtime/docs/format-v1.md": {
-      "sha256": "1683bc47b08b11ff116db18a61ed5cccff2861d3b716950d22da4c27ef598d45",
+      "sha256": "dd7f47e062daa2ce6f5de3eecc8123c61bec98178fa278bf1890c536f3c8c197",
       "executable": false
     },
     "runtime/docs/releasing.md": {
@@ -62,6 +66,10 @@
     },
     "runtime/docs/three-components.md": {
       "sha256": "71810dfe0b43710ef8eeed97daf3c6548eb82811eaab662c85db257d36ce5346",
+      "executable": false
+    },
+    "runtime/docs/website-builds.md": {
+      "sha256": "387371c136eb7b24209ab60869b267dd8c3f1fd0821ddf884e3f77eddec369d7",
       "executable": false
     },
     "runtime/node_modules/@esbuild/darwin-arm64/README.md": {
@@ -27217,11 +27225,11 @@
       "executable": false
     },
     "runtime/package-lock.json": {
-      "sha256": "5275e93d6a1d02726ef739275ede83a7011d6aa367b5b0ae3bb8f53550debbfe",
+      "sha256": "7649fc9ffff473da088a934f5ab05287ad6c42a3b520916eaa26940f706c3b35",
       "executable": false
     },
     "runtime/package.json": {
-      "sha256": "cba8d339066a1e710d8049594aa53c3d6be00b9a2e58f36bf65308615e2d8779",
+      "sha256": "6da39cfeb3480f6fd7da883aefc3d34b053d8dd89e77d8bc1dbab12540042d70",
       "executable": false
     },
     "runtime/reader/app.css": {
@@ -27229,7 +27237,11 @@
       "executable": false
     },
     "runtime/reader/app.js": {
-      "sha256": "476053970419534bb59929118972cadc1c883569ff393d7925605be39e2bd1e9",
+      "sha256": "7282b1c2e491dca800e5a44a5b21596c876c8430a45feccc024d5bafa9798ee0",
+      "executable": false
+    },
+    "runtime/reader/book-language.js": {
+      "sha256": "e76778754e530473950f1521e3c80e94fc35a5610fe3ac9be7d1bd7b369a8bc8",
       "executable": false
     },
     "runtime/reader/experiment-data.js": {
@@ -27241,7 +27253,7 @@
       "executable": false
     },
     "runtime/reader/i18n.js": {
-      "sha256": "8dc13b1722ee341abe0ad374f736c285bddc2138e502fb2fec8f0ddbe6d5b31d",
+      "sha256": "aa835c1f0a0c3cfbd997499d8d5044b75782e89c8c5421594b9e22870ad6afca",
       "executable": false
     },
     "runtime/reader/library.js": {
@@ -27249,7 +27261,7 @@
       "executable": false
     },
     "runtime/reader/navigation.js": {
-      "sha256": "a0d0c7664b30b2d25f5fcfab0700e9cad3ee2a2b6086d5a65dcb609297461406",
+      "sha256": "11ec87305714638749ccaab55c8280b1deb6746829b1db72e2f9059bb64494e7",
       "executable": false
     },
     "runtime/reader/preferences-data.js": {
@@ -27261,11 +27273,11 @@
       "executable": false
     },
     "runtime/reader/preferences.js": {
-      "sha256": "5a588216d22d93aa7c04f25fb1e97f2e97a789c7fc21f7a4af70bf6673bc458a",
+      "sha256": "98d154df2d2b5d96dd14605d65284455d60b0d30418520928deb36a89cad8d54",
       "executable": false
     },
     "runtime/reader/reader.js": {
-      "sha256": "e6c174814be1bc34dde97202a36ebe9b3692ee0d85ac5a1833db5a8c5b359767",
+      "sha256": "63089cfa0285e4fcde9b7508527700c67ed644cf20f9fbc052d1197fa80ca026",
       "executable": false
     },
     "runtime/reader/reference-data.js": {
@@ -27285,7 +27297,7 @@
       "executable": false
     },
     "runtime/reader/style.css": {
-      "sha256": "2aced0710d3439840a50665e9a41f88041ca2e0a3877acd72c59bf484159fddf",
+      "sha256": "9fa03f85c84ed45245695332c1727358143261566e21e409f55e66ff980c6379",
       "executable": false
     },
     "runtime/reader/three.js": {
@@ -27293,7 +27305,7 @@
       "executable": false
     },
     "runtime/schema/book.schema.json": {
-      "sha256": "82895466cddd52d1bc333db5b2e42fca540057e3314d364f6ebba9d13aa36ee4",
+      "sha256": "94e41fc4b5b9200e759b36e5e8dcac67da349ea720c242fae0bb9c4457228b78",
       "executable": false
     },
     "runtime/src/brand.js": {
@@ -27301,7 +27313,7 @@
       "executable": false
     },
     "runtime/src/build.js": {
-      "sha256": "9358362e7a40321a0a60efa427b988acb7a0305e7fd4ba62e2b99dc838fc111d",
+      "sha256": "52657b71e077a88a341132471183e8f2cbc4660fd86237d1a869f46754316c3c",
       "executable": false
     },
     "runtime/src/bundler.js": {
@@ -27309,11 +27321,15 @@
       "executable": false
     },
     "runtime/src/cli.js": {
-      "sha256": "2277b3bdae4905e6e60fb405860a2c96216187ee1104871f6b07364c8ff9bf04",
+      "sha256": "7d43d0d9ec2b02a82a712f647596416d1e355280d5ad3fbf79d95bc93955cf12",
       "executable": false
     },
     "runtime/src/component.d.ts": {
-      "sha256": "785557394fbb26251927c2c26c3a4b235dc488c5cab7d600a29f51e2a6600ac1",
+      "sha256": "9a21d8d1a47948f54383a13a7a05d775e5bb49dcc2203657803ed3be5b91a3de",
+      "executable": false
+    },
+    "runtime/src/editions.js": {
+      "sha256": "bf20e03bfa50a25f3e56d7362125f0d50a67cf4f307e8eace00504951355e7e8",
       "executable": false
     },
     "runtime/src/exercises.js": {
@@ -27325,15 +27341,15 @@
       "executable": false
     },
     "runtime/src/manifest.js": {
-      "sha256": "2695f0214c7dee48c89b33bc872c571b6ffffd5da9dfa1a642ee0eeb1165317b",
+      "sha256": "33c585e114f11e32a0e1450eb292ac2b64a6c930d073622629ff8221b2c15e72",
       "executable": false
     },
     "runtime/src/markdown.js": {
-      "sha256": "ce58700d1cb7cdf94a30b486b74b15ec9e0075e9e7c857fc0827e7da6eddea95",
+      "sha256": "f4add167867d9a067356b0ad5ad0eee63f41e790225274757ea35817bacb40ed",
       "executable": false
     },
     "runtime/src/mcp.js": {
-      "sha256": "4258cc3dc628f44e02c34abb29c11eeb17dea763ec0afe411a31153434189343",
+      "sha256": "388697d38128a025d4b1a6d99c15acd918a30b37f3dafd4305feadb9e1e21941",
       "executable": false
     },
     "runtime/src/reader-app.js": {
@@ -27341,7 +27357,7 @@
       "executable": false
     },
     "runtime/src/reader-gateway.js": {
-      "sha256": "858d69db843f8e4838076726cd87b13a576ecd05033c3c77d410c3c166bff7c2",
+      "sha256": "1ecb494aa3382ebe8f920cb0469bc26c1690d661bc520f698dc33d348e639cc9",
       "executable": false
     },
     "runtime/src/reader-library.js": {
@@ -27357,7 +27373,7 @@
       "executable": false
     },
     "runtime/src/template.js": {
-      "sha256": "fce4a6a71557dc0f5d12503188f9926b929e02e87bb8e3432aa4b0b3303d10b0",
+      "sha256": "5c3dccf51e3ba7559ddb1253b09c21681afded10794b609b1a58c0bd49a62c45",
       "executable": false
     },
     "scripts/launch-markdown-book": {
@@ -27369,7 +27385,7 @@
       "executable": false
     },
     "skills/write-markdown-book/SKILL.md": {
-      "sha256": "c8a6d68c7aa27ceeb780e26e2ed32848ebe59d48a8f34217ad332033fbe3efa9",
+      "sha256": "d95fd41a198d410677099dd5afd89d25a0b3e0458c66a94c934a38e299ddcb86",
       "executable": false
     }
   }

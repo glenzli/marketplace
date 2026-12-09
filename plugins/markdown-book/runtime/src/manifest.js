@@ -3,6 +3,7 @@ import path from "node:path";
 import { z } from "zod";
 
 export const identifier = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+const languageTag = z.string().regex(/^[a-z]{2,8}(?:-[a-zA-Z0-9]{1,8})*$/);
 const relativeFile = z
   .string()
   .min(1)
@@ -16,6 +17,45 @@ const relativeFile = z
 const webUrl = z
   .url()
   .refine((value) => /^https?:\/\//i.test(value), "Use an HTTP(S) URL");
+export const coverSchema = z.strictObject({
+  src: relativeFile.refine(
+    (value) =>
+      /\.(avif|gif|jpe?g|png|svg|webp)$/i.test(value) && !/[?:#]/.test(value),
+    "Cover must be a local image path without a query or fragment",
+  ),
+  alt: z.string().trim().min(1),
+});
+const siteUrl = z
+  .string()
+  .min(1)
+  .refine(
+    (value) =>
+      !/[\u0000-\u0020\\]/.test(value) &&
+      ((value.startsWith("/") && !value.startsWith("//")) ||
+        webUrl.safeParse(value).success),
+    "Use a site-absolute path or an HTTP(S) URL",
+  );
+const siteSchema = z.strictObject({
+  home: siteUrl,
+  label: z.string().trim().min(1).optional(),
+  favicon: siteUrl.optional(),
+});
+export function normalizeSite(value) {
+  return value == null ? null : siteSchema.parse(value);
+}
+
+const chapterFile = z.strictObject({
+  title: z.string().min(1).optional(),
+  file: relativeFile,
+});
+const bookLocale = z.strictObject({
+  label: z.string().trim().min(1),
+  title: z.string().min(1),
+  description: z.string().default(""),
+  cover: coverSchema.optional(),
+  chapters: z.record(identifier, chapterFile),
+});
+
 export const bookSchema = z.strictObject({
   $schema: z.url().optional(),
   formatVersion: z.literal(1),
@@ -23,17 +63,11 @@ export const bookSchema = z.strictObject({
   title: z.string().min(1),
   description: z.string().default(""),
   author: z.string().optional(),
+  cover: coverSchema.optional(),
   language: z.string().default("zh-CN"),
   license: z.strictObject({ name: z.string().min(1), url: webUrl }).optional(),
-  chapters: z
-    .array(
-      z.strictObject({
-        id: identifier,
-        title: z.string().min(1).optional(),
-        file: relativeFile,
-      }),
-    )
-    .min(1),
+  chapters: z.array(chapterFile.extend({ id: identifier })).min(1),
+  locales: z.record(languageTag, bookLocale).optional(),
   components: z
     .record(
       identifier,
@@ -100,10 +134,36 @@ export async function loadBook(input = ".") {
     files.add(chapter.file);
     await projectFile(root, chapter.file);
   }
+  if (manifest.locales) {
+    const defaultLanguage = languageTag.parse(manifest.language).toLowerCase();
+    const reserved = new Set([...ids, "assets", "media", "__markdown_book"]);
+    reserved.add(defaultLanguage);
+    for (const [language, locale] of Object.entries(manifest.locales)) {
+      const segment = language.toLowerCase();
+      if (reserved.has(segment))
+        throw new Error(`Book language collides with a route: ${language}`);
+      reserved.add(segment);
+      if (locale.cover) await projectFile(root, locale.cover.src);
+      if (Object.keys(locale.chapters).length !== ids.size)
+        throw new Error(`Language ${language} must translate every chapter`);
+      for (const id of ids) {
+        if (!Object.hasOwn(locale.chapters, id))
+          throw new Error(`Language ${language} is missing chapter ${id}`);
+        const chapter = locale.chapters[id];
+        if (files.has(chapter.file))
+          throw new Error(`Duplicate chapter file: ${chapter.file}`);
+        if (!chapter.file.endsWith(".md"))
+          throw new Error(`Chapter must be Markdown: ${chapter.file}`);
+        files.add(chapter.file);
+        await projectFile(root, chapter.file);
+      }
+    }
+  }
   for (const [id, component] of Object.entries(manifest.components)) {
     if (!/\.(m?js|ts)$/.test(component.entry))
       throw new Error(`Component ${id} needs a .js, .mjs or .ts entry`);
     await projectFile(root, component.entry);
   }
+  if (manifest.cover) await projectFile(root, manifest.cover.src);
   return { root, filename, manifest };
 }
