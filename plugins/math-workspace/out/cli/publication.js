@@ -1,5 +1,5 @@
 "use strict";
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 require("node:path");
-const publication = require("./index-CKFhedq9.js");
+const publication = require("./index-DFbaFbVH.js");
 exports.PublicationService = publication.PublicationService;

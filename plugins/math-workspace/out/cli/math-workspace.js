@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 "use strict";
-const fs$a = require("node:fs/promises");
+const fs$b = require("node:fs/promises");
 const path$2 = require("node:path");
 const crypto$1 = require("node:crypto");
-const publication = require("./index-CKFhedq9.js");
-const documentHistorySources = require("./document-history-sources-Bf7-DlS7.js");
+const publication = require("./index-DFbaFbVH.js");
+const documentHistorySources = require("./document-history-sources-BM2xhIys.js");
 const oetConverter = require("./oet-converter-BK6U8GSY.js");
 const process$1 = require("node:process");
 function _interopNamespaceDefault(e) {
@@ -23,7 +23,7 @@ function _interopNamespaceDefault(e) {
   n.default = e;
   return Object.freeze(n);
 }
-const fs__namespace = /* @__PURE__ */ _interopNamespaceDefault(fs$a);
+const fs__namespace = /* @__PURE__ */ _interopNamespaceDefault(fs$b);
 const path__namespace = /* @__PURE__ */ _interopNamespaceDefault(path$2);
 const crypto__namespace = /* @__PURE__ */ _interopNamespaceDefault(crypto$1);
 function splitFigureCaption(source, knownFigure = false) {
@@ -299,15 +299,15 @@ function detailsMarkdownForPdf(source) {
   return result;
 }
 const path$1 = require("node:path");
-const fs$9 = require("node:fs/promises");
+const fs$a = require("node:fs/promises");
 async function outputPath(absolute) {
   const root = path$1.parse(absolute).root;
   let current = root;
   for (const component of path$1.relative(root, absolute).split(path$1.sep).filter(Boolean)) {
     current = path$1.join(current, component);
     try {
-      if ((await fs$9.lstat(current)).isSymbolicLink()) {
-        if (process.platform === "darwin" && path$1.dirname(current) === "/" && ["tmp", "var"].includes(component) && await fs$9.realpath(current) === `/private/${component}`) continue;
+      if ((await fs$a.lstat(current)).isSymbolicLink()) {
+        if (process.platform === "darwin" && path$1.dirname(current) === "/" && ["tmp", "var"].includes(component) && await fs$a.realpath(current) === `/private/${component}`) continue;
         throw new Error(`Export output cannot follow symbolic links: ${current}`);
       }
     } catch (error) {
@@ -321,20 +321,20 @@ async function writeMarkdownExport(root, files, manuscripts, resources, protecte
   root = path$1.resolve(root);
   await outputPath(root);
   const key = (name) => path$1.resolve(name).normalize("NFC").toLowerCase();
-  const writes = /* @__PURE__ */ new Map(), protectedPaths = new Set(await Promise.all(protectedSources.map(async (name) => key(await fs$9.realpath(name)))));
+  const writes = /* @__PURE__ */ new Map(), protectedPaths = new Set(await Promise.all(protectedSources.map(async (name) => key(await fs$a.realpath(name)))));
   for (const [name, bytes] of files) {
     const destination = path$1.join(root, name);
     await outputPath(destination);
-    const identity = await fs$9.realpath(destination).catch((error) => {
+    const identity = await fs$a.realpath(destination).catch((error) => {
       if (error.code !== "ENOENT") throw error;
       return destination;
     });
     if (manuscripts.includes(name) && protectedPaths.has(key(identity))) throw new Error(`Export would overwrite a source manuscript: ${destination}`);
     let existing;
     try {
-      const stat = await fs$9.lstat(destination);
+      const stat = await fs$a.lstat(destination);
       if (!stat.isFile()) throw new Error(`Conflicting output path: ${destination}`);
-      existing = await fs$9.readFile(destination);
+      existing = await fs$a.readFile(destination);
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
     }
@@ -343,29 +343,29 @@ async function writeMarkdownExport(root, files, manuscripts, resources, protecte
     writes.set(name, bytes);
   }
   if (!writes.size) return;
-  await fs$9.mkdir(path$1.dirname(root), { recursive: true });
-  const stage = await fs$9.mkdtemp(path$1.join(path$1.dirname(root), ".math-workspace-export-"));
+  await fs$a.mkdir(path$1.dirname(root), { recursive: true });
+  const stage = await fs$a.mkdtemp(path$1.join(path$1.dirname(root), ".math-workspace-export-"));
   const installed = [], backups = /* @__PURE__ */ new Map();
   try {
     for (const [name, bytes] of writes) {
       const staged = path$1.join(stage, "files", name);
-      await fs$9.mkdir(path$1.dirname(staged), { recursive: true });
-      await fs$9.writeFile(staged, bytes, { flag: "wx" });
+      await fs$a.mkdir(path$1.dirname(staged), { recursive: true });
+      await fs$a.writeFile(staged, bytes, { flag: "wx" });
     }
     try {
-      await fs$9.lstat(root);
+      await fs$a.lstat(root);
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
       await outputPath(root);
-      await fs$9.rename(path$1.join(stage, "files"), root);
+      await fs$a.rename(path$1.join(stage, "files"), root);
       return;
     }
     for (const name of [...writes.keys()].sort((a, b) => Number(manuscripts.includes(a)) - Number(manuscripts.includes(b)) || a.localeCompare(b))) {
       const destination = path$1.join(root, name);
       await outputPath(destination);
-      await fs$9.mkdir(path$1.dirname(destination), { recursive: true });
+      await fs$a.mkdir(path$1.dirname(destination), { recursive: true });
       if (resources.has(name)) {
-        const current = await fs$9.readFile(destination).catch((error) => {
+        const current = await fs$a.readFile(destination).catch((error) => {
           if (error.code !== "ENOENT") throw error;
           return void 0;
         });
@@ -373,25 +373,25 @@ async function writeMarkdownExport(root, files, manuscripts, resources, protecte
       }
       try {
         const backup = path$1.join(stage, "previous", name);
-        await fs$9.mkdir(path$1.dirname(backup), { recursive: true });
-        await fs$9.rename(destination, backup);
+        await fs$a.mkdir(path$1.dirname(backup), { recursive: true });
+        await fs$a.rename(destination, backup);
         backups.set(destination, backup);
       } catch (error) {
         if (error.code !== "ENOENT") throw error;
       }
-      await fs$9.rename(path$1.join(stage, "files", name), destination);
+      await fs$a.rename(path$1.join(stage, "files", name), destination);
       installed.push(destination);
     }
   } catch (error) {
-    for (const destination of installed.reverse()) await fs$9.rm(destination, { force: true });
-    for (const [destination, backup] of backups) await fs$9.rename(backup, destination);
+    for (const destination of installed.reverse()) await fs$a.rm(destination, { force: true });
+    for (const [destination, backup] of backups) await fs$a.rename(backup, destination);
     throw error;
   } finally {
-    await fs$9.rm(stage, { recursive: true, force: true });
+    await fs$a.rm(stage, { recursive: true, force: true });
   }
 }
 const { execFile: execFile$1 } = require("node:child_process");
-const fs$8 = require("node:fs/promises");
+const fs$9 = require("node:fs/promises");
 function git$1(cwd, args) {
   const env = {
     ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_"))),
@@ -428,7 +428,7 @@ async function readReaderSourceContext(projectRoot2) {
       git$1(projectRoot2, ["rev-parse", "--verify", "HEAD"])
     ]);
     if (directory2.code || common2.code || !top.text || !directory2.text || !common2.text || branch.code !== 0 && branch.code !== 1 || !branch.text && !/^[a-f0-9]{40,64}$/.test(head.text)) return fallback;
-    const [gitDir, commonDir] = await Promise.all([fs$8.realpath(directory2.text), fs$8.realpath(common2.text)]);
+    const [gitDir, commonDir] = await Promise.all([fs$9.realpath(directory2.text), fs$9.realpath(common2.text)]);
     const repositoryRoot = top.text;
     return {
       projectRoot: projectRoot2,
@@ -616,7 +616,7 @@ function defaultProjectStateFilePath() {
 require("node:os");
 const nodeFs$c = require("node:fs");
 const { spawn: spawn$4 } = require("node:child_process");
-const { randomBytes: randomBytes$2 } = require("node:crypto");
+const { randomBytes: randomBytes$4 } = require("node:crypto");
 const MAX_RECENT_PROJECTS = 12;
 const pendingUpdates = /* @__PURE__ */ new Map();
 function chooseWith(command, args) {
@@ -710,7 +710,7 @@ class ReaderProjectRegistry {
     const next = (pendingUpdates.get(this.stateFilePath) || Promise.resolve()).then(async () => {
       const projects = update(await this.readStored());
       await fs__namespace.mkdir(path__namespace.dirname(this.stateFilePath), { recursive: true });
-      const temporary = `${this.stateFilePath}.${randomBytes$2(8).toString("hex")}.tmp`;
+      const temporary = `${this.stateFilePath}.${randomBytes$4(8).toString("hex")}.tmp`;
       try {
         await fs__namespace.writeFile(temporary, JSON.stringify({ version: 1, projects }, null, 2) + "\n", { encoding: "utf8", flag: "wx" });
         await nodeFs$c.promises.rename(temporary, this.stateFilePath);
@@ -4875,20 +4875,27 @@ async function findReadingRepositoryRoot(directory2) {
     current = parent2;
   }
 }
-async function resolveReaderTarget(input, readingOnly = false) {
+async function resolveReaderTarget(input, readingOnly = false, pagePath) {
   const selected = await fs__namespace.realpath(path__namespace.resolve(input)), stat = await fs__namespace.stat(selected);
   if (!stat.isDirectory() && (!stat.isFile() || path__namespace.extname(selected).toLowerCase() !== ".md")) throw new Error("Choose a Markdown file or a local folder.");
   const configured = await findMathWorkspaceRoot(selected);
   const rootPath = configured || (stat.isDirectory() ? selected : await findReadingRepositoryRoot(path__namespace.dirname(selected)) || path__namespace.dirname(selected));
-  const target = {
-    rootPath,
-    mode: configured && !readingOnly ? "workspace" : "reading",
-    ...!stat.isDirectory() ? { pagePath: path__namespace.relative(rootPath, selected).split(path__namespace.sep).join("/") } : {}
-  };
+  if (pagePath) {
+    const message = "Choose a Markdown page inside the selected folder.";
+    if (path__namespace.isAbsolute(pagePath) || pagePath.includes("\\") || path__namespace.extname(pagePath).toLowerCase() !== ".md") throw new Error(message);
+    const page = await fs__namespace.realpath(path__namespace.resolve(rootPath, pagePath));
+    const relative = path__namespace.relative(rootPath, page);
+    if (!relative || relative === ".." || relative.startsWith(".." + path__namespace.sep) || path__namespace.isAbsolute(relative) || path__namespace.extname(page).toLowerCase() !== ".md" || !(await fs__namespace.stat(page)).isFile()) throw new Error(message);
+    pagePath = relative.split(path__namespace.sep).join("/");
+  } else if (!stat.isDirectory()) {
+    pagePath = path__namespace.relative(rootPath, selected).split(path__namespace.sep).join("/");
+  }
+  const target = { rootPath, mode: configured && !readingOnly ? "workspace" : "reading", ...pagePath ? { pagePath } : {} };
   if (configured && !readingOnly) {
     try {
       const config2 = JSON.parse(await fs__namespace.readFile(path__namespace.join(configured, ".math-workspace/config.json"), "utf8"));
       if (!config2 || typeof config2 !== "object" || Array.isArray(config2)) throw new Error("Configuration must be a JSON object.");
+      if (pagePath && !publication.isWorkspacePagePath(pagePath, config2)) target.mode = "reading";
     } catch (error) {
       target.configurationError = error instanceof Error ? error.message : String(error);
     }
@@ -4977,7 +4984,7 @@ class ArchiveReaderApi {
     return job;
   }
 }
-const { randomBytes: randomBytes$1 } = require("node:crypto");
+const { randomBytes: randomBytes$3 } = require("node:crypto");
 class PublicationReaderError extends Error {
   constructor(message, status = 400) {
     super(message);
@@ -5030,7 +5037,7 @@ class PublicationReaderApi {
     if (this.jobs.get(root)?.state === "running") throw new PublicationReaderError("A publication operation is already running in this project.", 409);
     const body = JSON.parse(JSON.stringify(input));
     const job = {
-      id: randomBytes$1(16).toString("hex"),
+      id: randomBytes$3(16).toString("hex"),
       action: body.action,
       state: "running",
       phase: "Preparing",
@@ -5100,7 +5107,7 @@ class PublicationReaderApi {
     return job;
   }
 }
-const fs$7 = require("node:fs/promises");
+const fs$8 = require("node:fs/promises");
 const PUBLICATION_PDF_RUNTIME_VERSION = "6.4.299";
 const MAX_RUNTIME_BYTES = 8 * 1024 * 1024;
 const MAX_MANIFEST_BYTES$1 = 128 * 1024;
@@ -5114,9 +5121,9 @@ class PublicationPdfRuntimeError extends Error {
   }
 }
 async function boundedRead$1(root, name, limit2) {
-  const file = await publication.safePath(root, name), stat = await fs$7.stat(file);
+  const file = await publication.safePath(root, name), stat = await fs$8.stat(file);
   if (!stat.isFile() || stat.size > limit2) throw new Error("Invalid PDF preview runtime asset size.");
-  const bytes = await fs$7.readFile(file);
+  const bytes = await fs$8.readFile(file);
   if (bytes.length !== stat.size || bytes.length > limit2) throw new Error("PDF preview runtime changed while reading.");
   return bytes;
 }
@@ -5173,7 +5180,7 @@ async function readFormulaRuntime(staticRoot, requested) {
     throw new FormulaRuntimeError("The bundled formula renderer is unavailable or changed. Reopen the Reader after updating its local plugin.", 503);
   }
 }
-const fs$6 = require("node:fs/promises");
+const fs$7 = require("node:fs/promises");
 const path = require("node:path");
 const os$2 = require("node:os");
 const { spawn: spawn$3 } = require("node:child_process");
@@ -5339,7 +5346,7 @@ async function lakeEnvironment(cwd, toolchainRoot, boundaries, operation) {
       let candidate = path.resolve(cwd, entry), resolved;
       for (let depth = 0; depth < 128; depth++) {
         try {
-          resolved = await fs$6.realpath(candidate);
+          resolved = await fs$7.realpath(candidate);
           break;
         } catch (error) {
           if (error?.code !== "ENOENT") throw error;
@@ -5385,16 +5392,16 @@ class LeanLanguageConnection {
     if (process.platform === "win32") throw new Error("Read-only offline Lean language sessions are unavailable on this platform.");
     const environment2 = await lakeEnvironment(cwd, toolchainRoot, [cwd, toolchainRoot, ...dependencies2], operation);
     operation.check();
-    this.temporary = await fs$6.mkdtemp(path.join(os$2.tmpdir(), "math-workspace-lean-language-"));
+    this.temporary = await fs$7.mkdtemp(path.join(os$2.tmpdir(), "math-workspace-lean-language-"));
     const launcher = path.join(this.temporary, "lake");
     const entry = path.join(this.temporary, "lake.cjs");
     const script = `const {spawnSync}=require('node:child_process');
 const r=spawnSync(${JSON.stringify(path.join(toolchainRoot, "bin", "lake"))},['--offline','--no-build','--no-cache',...process.argv.slice(2)],{stdio:'inherit',env:process.env});
 process.exit(r.status ?? 1);
 `;
-    await fs$6.writeFile(entry, script, { mode: 384 });
+    await fs$7.writeFile(entry, script, { mode: 384 });
     const quote = (value) => `'${value.replace(/'/g, `'\\''`)}'`;
-    await fs$6.writeFile(launcher, `#!/bin/sh
+    await fs$7.writeFile(launcher, `#!/bin/sh
 exec ${quote(process.execPath)} ${quote(entry)} "$@"
 `, { mode: 448 });
     this.child = readonlySpawn(path.join(toolchainRoot, "bin", "lean"), ["--server", "-M4096"], {
@@ -5582,7 +5589,7 @@ exec ${quote(process.execPath)} ${quote(entry)} "$@"
       }
       await killProcessTree(this.child, this.ownedProcesses);
       this.fail(new Error("Lean language session closed."));
-      if (this.temporary) await fs$6.rm(this.temporary, { recursive: true, force: true });
+      if (this.temporary) await fs$7.rm(this.temporary, { recursive: true, force: true });
     })();
     return this.closing;
   }
@@ -5732,7 +5739,7 @@ async function openSource(context, pathInput, actualAbsolute = false) {
   return { context, absolute, source };
 }
 async function environmentFingerprint(context, operation, knownPaths) {
-  const started = Date.now(), records = [], visited = /* @__PURE__ */ new Set();
+  const started = Date.now(), records2 = [], visited = /* @__PURE__ */ new Set();
   let files = 0, sourceBytes = 0, directories = 0;
   const check2 = () => {
     operation.check();
@@ -5744,7 +5751,7 @@ async function environmentFingerprint(context, operation, knownPaths) {
     if (++files > MAX_INVENTORY_FILES) throw new publication.LeanReviewError(413, "Lean environment exceeds its bounded file limit.");
     if (candidate.endsWith(".lean")) sourceBytes += stat.size;
     if (sourceBytes > MAX_SOURCE_BYTES) throw new publication.LeanReviewError(413, "Lean environment exceeds its bounded source-byte limit.");
-    records.push([candidate, stat.dev, stat.ino, stat.size, stat.mtimeMs, stat.ctimeMs, stat.isSymbolicLink()]);
+    records2.push([candidate, stat.dev, stat.ino, stat.size, stat.mtimeMs, stat.ctimeMs, stat.isSymbolicLink()]);
   };
   const visit = async (directory2, toolchain = false) => {
     check2();
@@ -5792,13 +5799,13 @@ async function environmentFingerprint(context, operation, knownPaths) {
       await visit(path__namespace.join(context.toolchainRoot, "src", "lean"), true);
     }
   }
-  records.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
-  return { paths: records.map((record22) => record22[0]), fingerprint: publication.reviewHash(JSON.stringify({
+  records2.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  return { paths: records2.map((record22) => record22[0]), fingerprint: publication.reviewHash(JSON.stringify({
     config: context.configHash,
     project: context.project,
     toolchain: context.toolchain,
     dependencyError: context.dependencyError,
-    records
+    records: records2
   })) };
 }
 function decodeTokens(content, raw, legend) {
@@ -6054,7 +6061,7 @@ const AUDIT_STATUSES = ["open", "resolved", "dismissed"];
 const AUDIT_VERDICTS = ["aligned", "partial", "difference", "undecided"];
 const ACTIONS = ["create-link", "edit-link", "recheck-link", "create-issue", "update-issue", "recheck-issue"];
 const HASH = /^[0-9a-f]{64}$/;
-const ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/;
+const ID$1 = /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/;
 function auditText(value, label2, maximum, required2 = false) {
   if (typeof value !== "string" || value.length > maximum || value.includes("\0") || required2 && !value.trim()) {
     throw new publication.LeanReviewError(400, `${label2} must be ${required2 ? "non-empty " : ""}text of at most ${maximum} characters.`);
@@ -6062,7 +6069,7 @@ function auditText(value, label2, maximum, required2 = false) {
   return value;
 }
 function auditId(value) {
-  if (typeof value !== "string" || !ID.test(value)) throw new publication.LeanReviewError(400, "Choose a bounded audit artifact ID.");
+  if (typeof value !== "string" || !ID$1.test(value)) throw new publication.LeanReviewError(400, "Choose a bounded audit artifact ID.");
   return value;
 }
 function auditPath(value) {
@@ -6164,7 +6171,7 @@ function validTarget(value) {
 }
 function validateAuditRecord(value, root, id2) {
   const unique = (items2) => new Set(items2.map((item2) => item2.id)).size === items2.length;
-  if (!value || value.schemaVersion !== 1 || value.formalId !== publication.formalReviewId(id2) || value.projectToken !== publication.reviewHash(root) || !Number.isSafeInteger(value.revision) || value.revision < 1 || !validDate(value.updatedAt) || !Array.isArray(value.links) || value.links.length > 80 || !value.links.every(validLink) || !unique(value.links) || !Array.isArray(value.issues) || value.issues.length > 120 || !value.issues.every(validIssue) || !unique(value.issues) || value.issues.some((issue2) => !value.links.some((link) => link.id === issue2.linkId)) || !Array.isArray(value.history) || value.history.length > 120 || !Number.isSafeInteger(value.historyDropped) || value.historyDropped < 0 || value.history.some((event, index) => !ACTIONS.includes(event?.action) || !ID.test(event.targetId) || !Number.isSafeInteger(event.revision) || event.revision < 1 || event.revision > value.revision || index > 0 && event.revision <= value.history[index - 1].revision || !validDate(event.at) || typeof event.reviewer !== "string" || event.reviewer.length > 300 || !validTarget(event.after) || event.after.id !== event.targetId || event.before !== void 0 && (!validTarget(event.before) || event.before.id !== event.targetId))) {
+  if (!value || value.schemaVersion !== 1 || value.formalId !== publication.formalReviewId(id2) || value.projectToken !== publication.reviewHash(root) || !Number.isSafeInteger(value.revision) || value.revision < 1 || !validDate(value.updatedAt) || !Array.isArray(value.links) || value.links.length > 80 || !value.links.every(validLink) || !unique(value.links) || !Array.isArray(value.issues) || value.issues.length > 120 || !value.issues.every(validIssue) || !unique(value.issues) || value.issues.some((issue2) => !value.links.some((link) => link.id === issue2.linkId)) || !Array.isArray(value.history) || value.history.length > 120 || !Number.isSafeInteger(value.historyDropped) || value.historyDropped < 0 || value.history.some((event, index) => !ACTIONS.includes(event?.action) || !ID$1.test(event.targetId) || !Number.isSafeInteger(event.revision) || event.revision < 1 || event.revision > value.revision || index > 0 && event.revision <= value.history[index - 1].revision || !validDate(event.at) || typeof event.reviewer !== "string" || event.reviewer.length > 300 || !validTarget(event.after) || event.after.id !== event.targetId || event.before !== void 0 && (!validTarget(event.before) || event.before.id !== event.targetId))) {
     throw new publication.LeanReviewError(409, "Lean audit record is malformed or belongs to another object/project; its bytes were preserved.");
   }
   return value;
@@ -6189,9 +6196,9 @@ async function readAllAuditRecords(root) {
   if (!dir) return [];
   const ids = (await fs__namespace.readdir(dir)).filter((name) => /^h-[0-9a-f]+\.json$/.test(name)).map((name) => name.slice(0, -5));
   if (ids.length > 500) throw new publication.LeanReviewError(413, "Project audit reports are limited to 500 recorded objects; no incomplete report is exported.");
-  const records = [];
-  for (const id2 of ids.sort()) records.push(await readAuditRecord(root, id2));
-  return records;
+  const records2 = [];
+  for (const id2 of ids.sort()) records2.push(await readAuditRecord(root, id2));
+  return records2;
 }
 function auditEvent(record2, action, after, before) {
   record2.history.push({
@@ -6498,8 +6505,8 @@ class LeanAuditService {
   }
   async overview(rootInput) {
     const root = await publication.validateReviewWorkspace(rootInput);
-    const queue = await this.review.queue(root, "", true), records = await readAllAuditRecords(root), cache2 = /* @__PURE__ */ new Map();
-    const byId = new Map(records.map((record2) => [record2.formalId, record2]));
+    const queue = await this.review.queue(root, "", true), records2 = await readAllAuditRecords(root), cache2 = /* @__PURE__ */ new Map();
+    const byId = new Map(records2.map((record2) => [record2.formalId, record2]));
     const items2 = [];
     for (const item2 of queue.items) {
       const projected = await projectRecord(root, byId.get(item2.id), item2.evidenceFingerprint, cache2);
@@ -6530,7 +6537,7 @@ class LeanAuditService {
     };
   }
   async report(rootInput) {
-    const root = await publication.validateReviewWorkspace(rootInput), overview = await this.overview(root), records = await readAllAuditRecords(root);
+    const root = await publication.validateReviewWorkspace(rootInput), overview = await this.overview(root), records2 = await readAllAuditRecords(root);
     const escape2 = (value) => value.replace(/[\\|`*#<>]/g, (character) => "\\" + character).replace(/\r?\n/g, "<br>");
     const lines2 = [
       "# Human Lean/prose review report",
@@ -6562,7 +6569,7 @@ class LeanAuditService {
       for (const decision of manual.history || [manual]) lines2.push(`- Revision ${decision.revision}, ${decision.reviewedAt}, ${escape2(decision.reviewer)}, ${decision.verdict}: ${escape2(decision.scope)}; ${escape2(decision.note)}`);
     }
     const cache2 = /* @__PURE__ */ new Map();
-    for (const record2 of records) {
+    for (const record2 of records2) {
       const item2 = overview.items.find((item22) => item22.id === record2.formalId);
       const projection = await projectRecord(root, record2, item2?.evidenceFingerprint, cache2);
       lines2.push(
@@ -8091,7 +8098,7 @@ async function registerReaderInstance(record2, stateFilePath = defaultReaderInst
     pid: process.pid,
     updatedAt: (/* @__PURE__ */ new Date()).toISOString()
   };
-  const instances = [next, ...state.instances.filter((item2) => item2.url !== record2.url && item2.rootPath !== record2.rootPath)].slice(0, MAX_READER_INSTANCES);
+  const instances = [next, ...state.instances.filter((item2) => item2.url !== record2.url && (item2.rootPath !== record2.rootPath || item2.mode !== record2.mode))].slice(0, MAX_READER_INSTANCES);
   await writeState(stateFilePath, instances);
 }
 async function unregisterReaderInstance(url, stateFilePath = defaultReaderInstancesPath()) {
@@ -8136,9 +8143,9 @@ function postLocation(record2, location) {
     request.end(body);
   });
 }
-async function dispatchReaderLocation(rootPath, location, stateFilePath = defaultReaderInstancesPath()) {
+async function dispatchReaderLocation(rootPath, location, stateFilePath = defaultReaderInstancesPath(), mode) {
   const state = await readState(stateFilePath);
-  const matching = state.instances.filter((item2) => item2.rootPath === rootPath);
+  const matching = state.instances.filter((item2) => item2.rootPath === rootPath && (!mode || item2.mode === mode));
   const failed = /* @__PURE__ */ new Set();
   for (const record2 of matching) {
     try {
@@ -8152,7 +8159,7 @@ async function dispatchReaderLocation(rootPath, location, stateFilePath = defaul
   if (failed.size) await writeState(stateFilePath, state.instances.filter((item2) => !failed.has(item2.url)));
   return void 0;
 }
-const fs$5 = require("node:fs/promises");
+const fs$6 = require("node:fs/promises");
 const nodeFs$2 = require("node:fs");
 const kinds = /* @__PURE__ */ new Set(["chapter", "front-matter", "back-matter", "continued"]);
 const controls = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
@@ -8171,7 +8178,7 @@ function relativeDirectory(value) {
 async function safePath(root, relative) {
   relativeDirectory(relative);
   let current = root;
-  if ((await fs$5.lstat(current)).isSymbolicLink() || !(await fs$5.stat(current)).isDirectory()) {
+  if ((await fs$6.lstat(current)).isSymbolicLink() || !(await fs$6.stat(current)).isDirectory()) {
     throw new Error("The manuscript project root must be a real directory.");
   }
   if (relative === ".") return current;
@@ -8179,7 +8186,7 @@ async function safePath(root, relative) {
   for (let index = 0; index < parts.length; index++) {
     current = path__namespace.join(current, parts[index]);
     try {
-      const stat = await fs$5.lstat(current);
+      const stat = await fs$6.lstat(current);
       if (stat.isSymbolicLink()) throw new Error("Manuscript paths cannot follow symbolic links.");
       if (index < parts.length - 1 && !stat.isDirectory()) throw new Error("A manuscript parent path is not a directory.");
     } catch (error) {
@@ -8190,7 +8197,7 @@ async function safePath(root, relative) {
 }
 async function readSource(root, relative) {
   const file = await safePath(root, relative);
-  const handle = await fs$5.open(file, nodeFs$2.constants.O_RDONLY | (nodeFs$2.constants.O_NOFOLLOW || 0));
+  const handle = await fs$6.open(file, nodeFs$2.constants.O_RDONLY | (nodeFs$2.constants.O_NOFOLLOW || 0));
   try {
     if (!(await handle.stat()).isFile()) throw new Error("Manuscript inputs must be regular files.");
     return await handle.readFile("utf8");
@@ -8201,7 +8208,7 @@ async function readSource(root, relative) {
 async function projectRoot(rootPath) {
   const root = path__namespace.resolve(rootPath);
   await safePath(root, ".");
-  return fs$5.realpath(root);
+  return fs$6.realpath(root);
 }
 function probePage(directory2, config2) {
   const filePath = directory2 === "." ? "01-manuscript-probe.md" : `${directory2}/01-manuscript-probe.md`;
@@ -8255,7 +8262,7 @@ async function readSnapshot(rootPath) {
   const documents = [];
   const visit = async (directory2) => {
     const absolute = await safePath(root, directory2);
-    const children = (await fs$5.readdir(absolute, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name));
+    const children = (await fs$6.readdir(absolute, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name));
     for (const child of children) {
       const filePath = directory2 === "." ? child.name : `${directory2}/${child.name}`;
       if (publication.shouldExcludeScanPath(filePath, config2) || publication.isHardIgnoredDirectory(child.name)) continue;
@@ -8343,7 +8350,7 @@ async function planFromSnapshot(snapshot, rawInput) {
   const existingFile = continued?.filePath || collision?.filePath;
   if (existingFile) {
     const absolute = await safePath(snapshot.root, existingFile);
-    if (!(await fs$5.lstat(absolute)).isFile()) throw new Error("The manuscript filename is already occupied by a non-file path.");
+    if (!(await fs$6.lstat(absolute)).isFile()) throw new Error("The manuscript filename is already occupied by a non-file path.");
   }
   return {
     kind: input.kind,
@@ -8373,7 +8380,7 @@ async function createManuscriptPage(rootPath, input, options = {}) {
   let lock;
   for (let attempt = 0; !lock; attempt++) {
     try {
-      lock = await fs$5.open(lockPath, "wx", 384);
+      lock = await fs$6.open(lockPath, "wx", 384);
     } catch (error) {
       if (error.code !== "EEXIST") throw error;
       if (attempt >= 150) throw new Error("Another page creation owns .math-workspace/create-page.lock. Retry after it finishes; inspect the lock after an interrupted operation.");
@@ -8404,25 +8411,25 @@ async function createManuscriptPage(rootPath, input, options = {}) {
     const absoluteDirectory = await safePath(root, directory2);
     if (directory2 !== ".") {
       try {
-        await fs$5.mkdir(absoluteDirectory);
+        await fs$6.mkdir(absoluteDirectory);
       } catch (error) {
         if (error.code !== "EEXIST") throw error;
       }
-      if (!(await fs$5.lstat(await safePath(root, directory2))).isDirectory()) throw new Error("The manuscript destination is not a directory.");
+      if (!(await fs$6.lstat(await safePath(root, directory2))).isDirectory()) throw new Error("The manuscript destination is not a directory.");
     }
     const destination = await safePath(root, plan.filePath);
     const temporary = path__namespace.join(absoluteDirectory, `.create-page-${crypto$1.randomBytes(12).toString("hex")}.tmp`);
     try {
-      await fs$5.writeFile(temporary, content, { flag: "wx", mode: 420 });
+      await fs$6.writeFile(temporary, content, { flag: "wx", mode: 420 });
       await safePath(root, plan.filePath);
-      await fs$5.link(temporary, destination);
+      await fs$6.link(temporary, destination);
     } finally {
-      await fs$5.rm(temporary, { force: true });
+      await fs$6.rm(temporary, { force: true });
     }
     return { ...plan, created: true, id: id2 };
   } finally {
     await lock.close();
-    await fs$5.rm(lockPath, { force: true });
+    await fs$6.rm(lockPath, { force: true });
   }
 }
 class ReaderCreatePageError extends Error {
@@ -8474,14 +8481,18 @@ async function handleReaderCreatePageRoute(root, method, pathname, query) {
   }
   throw new ReaderCreatePageError(404, "Page creation preview route not found.");
 }
-const fs$4 = require("node:fs/promises");
+const fs$5 = require("node:fs/promises");
 const { execFile } = require("node:child_process");
-const { createHash: createHash$1 } = require("node:crypto");
+const { createHash: createHash$2 } = require("node:crypto");
 const os$1 = require("node:os");
-const hash$1 = (value) => createHash$1("sha256").update(value).digest("hex");
+const hash$1 = (value) => createHash$2("sha256").update(value).digest("hex");
 const cache = /* @__PURE__ */ new Map();
 const blobComparisons = /* @__PURE__ */ new Map();
 const environment = () => ({ ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_"))), GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0", GIT_NO_LAZY_FETCH: "1" });
+const EMPTY_READER_GIT_BASE = "empty";
+function isReaderGitBase(value) {
+  return value === EMPTY_READER_GIT_BASE || typeof value === "string" && /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(value);
+}
 function git(cwd, args, input) {
   return new Promise((resolve2) => {
     const child = execFile(
@@ -8495,18 +8506,51 @@ function git(cwd, args, input) {
     child.stdin.end(input);
   });
 }
-async function readReaderGitFileChanges(root, documents) {
+const revisionFormat = "%H%x00%cI%x00%s";
+function gitRevisions(output) {
+  const fields = output.split("\0");
+  const revisions = [];
+  for (let index = 0; index + 2 < fields.length; index += 3) {
+    const [id2, date2, subject] = fields.slice(index, index + 3);
+    if (isReaderGitBase(id2)) revisions.push({ id: id2, date: date2, subject });
+  }
+  return revisions;
+}
+async function readReaderGitReviewHistory(root, saved) {
+  const unavailable = { status: "unavailable", revisions: [] };
+  const top = await git(root, ["rev-parse", "--show-toplevel"]);
+  if (top.code !== 0) return top.code === 128 ? { ...unavailable, status: "not-git" } : unavailable;
+  const ref2 = await git(root, ["rev-parse", "--verify", "HEAD"]);
+  if (ref2.code !== 0 && ref2.code !== 128) return unavailable;
+  const head = ref2.code === 0 ? ref2.stdout.trim() : void 0;
+  const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1e3).toISOString();
+  const recent = head ? await git(root, ["log", "--first-parent", "-z", "-20", "--format=" + revisionFormat, head]) : { code: 0, stdout: "" };
+  if (recent.code !== 0) return unavailable;
+  const revisions = gitRevisions(recent.stdout);
+  const start = saved || (head ? await git(root, ["rev-list", "--first-parent", "-1", "--before=" + weekAgo, head]).then((result) => result.code === 0 ? result.stdout.trim() : void 0) : "");
+  if (start === void 0) return unavailable;
+  const id2 = start || EMPTY_READER_GIT_BASE;
+  let base = revisions.find((item2) => item2.id === id2);
+  if (!base && id2 !== EMPTY_READER_GIT_BASE) {
+    const entry = await git(root, ["log", "-z", "-1", "--format=" + revisionFormat, id2]);
+    base = entry.code === 0 ? gitRevisions(entry.stdout)[0] : void 0;
+  }
+  return { status: "ready", head, base: base || { id: id2 }, revisions };
+}
+async function readReaderGitFileChanges(root, documents, base) {
   const unavailable = { status: "unavailable", files: {} };
   try {
-    const realRoot = await fs$4.realpath(root);
+    const realRoot = await fs$5.realpath(root);
     const top = await git(realRoot, ["rev-parse", "--show-toplevel"]);
     if (top.code !== 0) return { ...unavailable, status: top.code === 128 ? "not-git" : "unavailable" };
     const repository = top.stdout.replace(/\r?\n$/, "");
     const prefix = path__namespace.relative(repository, realRoot).split(path__namespace.sep).join("/");
+    if (base !== void 0 && !isReaderGitBase(base)) return unavailable;
     const head = await git(realRoot, ["rev-parse", "--verify", "HEAD"]);
     if (head.code !== 0 && head.code !== 128) return unavailable;
-    const commit = head.code === 0 ? head.stdout.trim() : "";
-    const tree = commit ? await git(realRoot, ["ls-tree", "-r", "-z", "--full-tree", commit, "--", "."]) : { code: 0, stdout: "" };
+    const currentCommit = head.code === 0 ? head.stdout.trim() : void 0;
+    const commit = base ?? currentCommit ?? "";
+    const tree = commit && commit !== EMPTY_READER_GIT_BASE ? await git(realRoot, ["ls-tree", "-r", "-z", "--full-tree", commit, "--", "."]) : { code: 0, stdout: "" };
     const tracked = await git(realRoot, ["ls-files", "-z"]);
     if (tree.code !== 0 || tracked.code !== 0) return unavailable;
     const blobs = /* @__PURE__ */ new Map();
@@ -8522,7 +8566,7 @@ async function readReaderGitFileChanges(root, documents) {
       if (!filePath || path__namespace.isAbsolute(filePath) || filePath.split(/[\\/]/).some((part) => part === "..")) continue;
       const blob = blobs.get(prefix ? prefix + "/" + filePath : filePath);
       if (blob) {
-        const blobHash = (text) => createHash$1(blob.length === 64 ? "sha256" : "sha1").update(`blob ${Buffer.byteLength(text, "utf8")}\0`).update(text).digest("hex");
+        const blobHash = (text) => createHash$2(blob.length === 64 ? "sha256" : "sha1").update(`blob ${Buffer.byteLength(text, "utf8")}\0`).update(text).digest("hex");
         const contentHash = blobHash(content.replace(/\r\n/g, "\n"));
         if (blob !== blobHash(content) && blob !== contentHash) {
           const key = `${blob}:${contentHash}`, known = blobComparisons.get(key);
@@ -8560,32 +8604,36 @@ async function readReaderGitFileChanges(root, documents) {
         offset = body + size + 1;
       }
     }
-    if ((await git(realRoot, ["rev-parse", "--verify", "HEAD"])).stdout.trim() !== commit) return unavailable;
-    return { status: "ready", files };
+    if (base === void 0 && (await git(realRoot, ["rev-parse", "--verify", "HEAD"])).stdout.trim() !== commit) return unavailable;
+    return { status: "ready", files, ...base === void 0 ? {} : { commit, head: currentCommit } };
   } catch {
     return unavailable;
   }
 }
-async function readReaderGitChanges(root, filePath, content) {
+async function readReaderGitChanges(root, filePath, content, base) {
   const result = { filePath, sourceHash: hash$1(content), status: "unavailable", ranges: [], deletions: [] };
   let temporary;
   try {
     if (!filePath || path__namespace.isAbsolute(filePath) || filePath.split(/[\\/]/).some((part) => part === "..") || content.length > 2 * 1024 * 1024) return result;
-    const realRoot = await fs$4.realpath(root), file = await fs$4.realpath(path__namespace.join(root, filePath));
-    if (path__namespace.relative(realRoot, file).startsWith("..") || await fs$4.readFile(file, "utf8") !== content) return { ...result, status: "stale" };
+    const realRoot = await fs$5.realpath(root), file = await fs$5.realpath(path__namespace.join(root, filePath));
+    if (path__namespace.relative(realRoot, file).startsWith("..") || await fs$5.readFile(file, "utf8") !== content) return { ...result, status: "stale" };
     const top = await git(realRoot, ["rev-parse", "--show-toplevel"]);
     if (top.code !== 0) return { ...result, status: top.code === 128 ? "not-git" : "unavailable" };
     const repository = top.stdout.replace(/\r?\n$/, ""), relative = path__namespace.relative(repository, file).split(path__namespace.sep).join("/");
-    const head = await git(realRoot, ["rev-parse", "--verify", "HEAD"]);
-    const commit = head.code === 0 ? head.stdout.trim() : "";
-    const previous = commit ? await git(realRoot, ["cat-file", "blob", `${commit}:${relative}`]) : { code: 1, stdout: "" };
+    if (base !== void 0 && !isReaderGitBase(base)) return result;
+    const head = base === void 0 ? await git(realRoot, ["rev-parse", "--verify", "HEAD"]) : void 0;
+    if (head && head.code !== 0 && head.code !== 128) return result;
+    const commit = base ?? (head?.code === 0 ? head.stdout.trim() : "");
+    const hasTree = commit && commit !== EMPTY_READER_GIT_BASE;
+    const previous = hasTree ? await git(realRoot, ["cat-file", "blob", `${commit}:${relative}`]) : { code: 1, stdout: "" };
     if (previous.code !== 0 && previous.code !== 1 && previous.code !== 128) return result;
     if (previous.code !== 0) {
+      if (base !== void 0 && hasTree && (await git(realRoot, ["rev-parse", "--verify", commit + "^{commit}"])).stdout.trim() !== commit) return result;
       const tracked = await git(realRoot, ["--literal-pathspecs", "ls-files", "--error-unmatch", "--", filePath]);
       const ignored = tracked.code === 0 ? false : (await git(realRoot, ["check-ignore", "--quiet", "--", filePath])).code === 0;
       if (ignored) return { ...result, status: "ignored" };
     }
-    const baseline = previous.code === 0 ? "HEAD" : "new-file";
+    const baseline = previous.code === 0 ? base === void 0 ? "HEAD" : "revision" : "new-file";
     const key = `${realRoot}\0${filePath}\0${commit}\0${result.sourceHash}\0${baseline}`;
     const cached2 = cache.get(key);
     if (cached2) return cached2;
@@ -8594,9 +8642,9 @@ async function readReaderGitChanges(root, filePath, content) {
     result.commit = commit;
     result.hunks = [];
     if (previous.stdout !== content) {
-      temporary = await fs$4.mkdtemp(path__namespace.join(os$1.tmpdir(), "math-workspace-git-lines-"));
-      await fs$4.writeFile(path__namespace.join(temporary, "before"), previous.stdout);
-      await fs$4.writeFile(path__namespace.join(temporary, "after"), content);
+      temporary = await fs$5.mkdtemp(path__namespace.join(os$1.tmpdir(), "math-workspace-git-lines-"));
+      await fs$5.writeFile(path__namespace.join(temporary, "before"), previous.stdout);
+      await fs$5.writeFile(path__namespace.join(temporary, "after"), content);
       const diff = await git(temporary, ["diff", "--no-index", "--no-ext-diff", "--no-textconv", "--no-color", "--text", "--unified=0", "--ignore-cr-at-eol", "--", "before", "after"]);
       if (diff.code !== 0 && diff.code !== 1) return { ...result, status: "unavailable" };
       for (const match of diff.stdout.matchAll(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm)) {
@@ -8607,32 +8655,323 @@ async function readReaderGitChanges(root, filePath, content) {
         else result.deletions.push({ afterLine: startLine, count: beforeCount });
       }
     }
-    if (await fs$4.readFile(file, "utf8") !== content || (await git(realRoot, ["rev-parse", "--verify", "HEAD"])).stdout.trim() !== commit) return { ...result, status: "stale", ranges: [], deletions: [] };
+    if (await fs$5.readFile(file, "utf8") !== content || base === void 0 && (await git(realRoot, ["rev-parse", "--verify", "HEAD"])).stdout.trim() !== commit) return { ...result, status: "stale", ranges: [], deletions: [] };
     cache.set(key, result);
     if (cache.size > 64) cache.delete(cache.keys().next().value);
     return result;
   } catch {
     return { ...result, status: "unavailable", ranges: [], deletions: [] };
   } finally {
-    if (temporary) await fs$4.rm(temporary, { recursive: true, force: true });
+    if (temporary) await fs$5.rm(temporary, { recursive: true, force: true });
   }
 }
-async function readReaderGitPrevious(root, filePath, content) {
-  const changes = await readReaderGitChanges(root, filePath, content);
+async function readReaderGitPrevious(root, filePath, content, base) {
+  const changes = await readReaderGitChanges(root, filePath, content, base);
   const result = { filePath, sourceHash: changes.sourceHash, status: changes.status, baseline: changes.baseline, commit: changes.commit, hunks: changes.hunks };
   if (changes.status !== "ready" || changes.baseline === "new-file") return result;
   try {
-    const realRoot = await fs$4.realpath(root), file = await fs$4.realpath(path__namespace.join(root, filePath));
+    const realRoot = await fs$5.realpath(root), file = await fs$5.realpath(path__namespace.join(root, filePath));
     const top = await git(realRoot, ["rev-parse", "--show-toplevel"]);
     if (top.code !== 0) return { ...result, status: "unavailable" };
     const relative = path__namespace.relative(top.stdout.replace(/\r?\n$/, ""), file).split(path__namespace.sep).join("/");
     const before = await git(realRoot, ["cat-file", "blob", `${changes.commit}:${relative}`]);
     if (before.code !== 0) return { ...result, status: "unavailable" };
-    if (await fs$4.readFile(file, "utf8") !== content || (await git(realRoot, ["rev-parse", "--verify", "HEAD"])).stdout.trim() !== changes.commit) return { ...result, status: "stale" };
+    if (await fs$5.readFile(file, "utf8") !== content || base === void 0 && (await git(realRoot, ["rev-parse", "--verify", "HEAD"])).stdout.trim() !== changes.commit) return { ...result, status: "stale" };
     return { ...result, content: before.stdout };
   } catch {
     return { ...result, status: "unavailable" };
   }
+}
+const fs$4 = require("node:fs/promises");
+const { createHash: createHash$1, randomBytes: randomBytes$2 } = require("node:crypto");
+const reviewObjectsBySnapshot = /* @__PURE__ */ new WeakMap();
+async function readBaseline(file) {
+  try {
+    const value = (await fs$4.readFile(file, "utf8")).trim();
+    return isReaderGitBase(value) ? value : void 0;
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+  }
+}
+async function saveBaseline(file, base, initialize) {
+  await fs$4.mkdir(path__namespace.dirname(file), { recursive: true, mode: 448 });
+  const temporary = file + "." + randomBytes$2(12).toString("hex");
+  try {
+    await fs$4.writeFile(temporary, base + "\n", { flag: "wx", mode: 384 });
+    if (!initialize) {
+      await fs$4.rename(temporary, file);
+      return;
+    }
+    await fs$4.link(temporary, file).catch((error) => {
+      if (error?.code !== "EEXIST") throw error;
+    });
+  } finally {
+    await fs$4.rm(temporary, { force: true });
+  }
+}
+async function openRevisionReview(root, directory2, selected) {
+  const key = createHash$1("sha256").update(await fs$4.realpath(root)).digest("hex");
+  const file = path__namespace.join(directory2, key + ".base");
+  const stored = await readBaseline(file);
+  const history = await readReaderGitReviewHistory(root, stored);
+  if (history.status !== "ready" || !history.base) return history;
+  if (selected !== void 0) {
+    const base = history.revisions.find((item2) => item2.id === selected) || (history.base.id === selected ? history.base : void 0);
+    if (!base) return void 0;
+    if (stored !== base.id) await saveBaseline(file, base.id, false);
+    return { ...history, base };
+  }
+  if (stored !== void 0) return history;
+  await saveBaseline(file, history.base.id, true);
+  const initialized = await readBaseline(file);
+  return initialized && initialized !== history.base.id ? readReaderGitReviewHistory(root, initialized) : history;
+}
+function stillVisibleLine(oldLine, hunks, lineCount) {
+  let line = oldLine;
+  for (const hunk of hunks) {
+    if (hunk.beforeStartLine > oldLine) break;
+    if (oldLine < hunk.beforeStartLine + hunk.beforeCount) {
+      line = hunk.startLine + (hunk.count ? 0 : 1);
+      break;
+    }
+    line += hunk.count - hunk.beforeCount;
+  }
+  return Math.max(1, Math.min(line, lineCount));
+}
+function projectRevisionObjects(snapshot, filePath, content, previous, hunks) {
+  const config2 = snapshot.state.config;
+  const current = snapshot.state.labels;
+  const older = previous === void 0 ? {} : publication.scanFormalDocuments([{ filePath, content: previous }], config2).labels;
+  const localIds = Object.entries(current).filter(([, label2]) => label2.filePath === filePath).map(([id2]) => id2);
+  const objects = /* @__PURE__ */ new Map();
+  const fallbackReferences = /* @__PURE__ */ new Set();
+  const lineCount = content.split(/\r?\n/).length;
+  for (const id2 of /* @__PURE__ */ new Set([...localIds, ...Object.keys(older)])) {
+    if (!publication.HASH_ID_RE.test(id2)) continue;
+    const after = current[id2]?.filePath === filePath ? current[id2] : void 0;
+    const before = older[id2];
+    const label2 = after || before;
+    if (!label2 || !(publication.isMainlineKind(label2.type) || label2.type === "def" || label2.type === "remark")) continue;
+    const changes = [];
+    if (!before) changes.push("added");
+    else if (!after) changes.push("removed");
+    else {
+      if (after.type !== before.type || after.title !== before.title || after.content !== before.content) changes.push("statement");
+      if (after.proofContent !== before.proofContent) changes.push("proof");
+    }
+    if (!changes.length) continue;
+    if (!after || label2.type === "def") fallbackReferences.add(id2);
+    const line = (label2.startLine ?? 0) + 1;
+    objects.set(id2, {
+      id: id2,
+      title: label2.title,
+      changes,
+      downstream: [],
+      display: [publication.typeName(config2, label2.type), after && publication.formatDisplayNumber(after)].filter(Boolean).join(" "),
+      line: after ? line : stillVisibleLine(line, hunks, lineCount)
+    });
+  }
+  if (!objects.size) return [];
+  const graph2 = snapshot.state.dependencyGraph;
+  const nodes = new Map(graph2?.nodes.map((node) => [node.id, node]));
+  for (const edge of graph2?.edges || []) {
+    const target = objects.get(edge.to);
+    if (!target || fallbackReferences.has(edge.to) || !isStrictDependencyEdge(edge) || edge.where === "body") continue;
+    const source = nodes.get(edge.from);
+    target.downstream.push({ filePath: edge.path, line: edge.line, title: source?.title || source?.display || edge.path, where: edge.where });
+  }
+  for (const ref2 of snapshot.state.references || []) {
+    if (!fallbackReferences.has(ref2.id)) continue;
+    objects.get(ref2.id).downstream.push({ filePath: ref2.file, line: ref2.line, title: path__namespace.basename(ref2.file), where: "reference" });
+  }
+  return [...objects.values()].sort((a, b) => a.line - b.line);
+}
+async function readRevisionReviewObjects(root, snapshot, content, base, changes) {
+  if (changes.status !== "ready" || !changes.ranges.length && !changes.deletions.length || !snapshot.state.pages.some((page) => page.filePath === changes.filePath && page.documentMode !== "draft")) return changes;
+  let cache2 = reviewObjectsBySnapshot.get(snapshot);
+  if (!cache2) {
+    cache2 = /* @__PURE__ */ new Map();
+    reviewObjectsBySnapshot.set(snapshot, cache2);
+  }
+  const key = base + "\0" + changes.filePath;
+  let objects = cache2.get(key);
+  if (!objects) {
+    const previous = await readReaderGitPrevious(root, changes.filePath, content, base);
+    if (previous.status !== "ready") return { ...changes, status: previous.status, ranges: [], deletions: [], hunks: [] };
+    objects = projectRevisionObjects(snapshot, changes.filePath, content, previous.content, changes.hunks || []);
+    cache2.set(key, objects);
+    if (cache2.size > 32) cache2.delete(cache2.keys().next().value);
+  }
+  return { ...changes, reviewObjects: objects };
+}
+const fs$3 = require("node:fs/promises");
+const { randomBytes: randomBytes$1 } = require("node:crypto");
+const DIRECTORY = ".math-workspace/manuscript-sources";
+const MAX_EXCERPT_BYTES = 48 * 1024;
+const MAX_RECORD_BYTES = 320 * 1024;
+const ID = /^[a-f0-9]{32}$/;
+const SHA256 = /^[a-f0-9]{64}$/;
+const COMMIT = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
+const isExample = (kind) => kind === "example" || kind === "counterexample";
+const isTarget = (kind) => publication.isMainlineKind(kind) || isExample(kind) || ["def", "remark", "exercise", "solution"].includes(kind);
+class ManuscriptRelationError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+function selection(value) {
+  const input = value;
+  if (!input || typeof input.filePath !== "string" || !input.filePath || input.filePath.length > 2048 || !Number.isSafeInteger(input.startLine) || !Number.isSafeInteger(input.endLine) || input.startLine < 1 || input.endLine < input.startLine || typeof input.sourceHash !== "string" || !SHA256.test(input.sourceHash)) {
+    throw new ManuscriptRelationError(400, "Select a source range in an open draft.");
+  }
+  return { filePath: input.filePath, startLine: input.startLine, endLine: input.endLine, sourceHash: input.sourceHash };
+}
+function sourceId(targetId, source, excerpt2) {
+  return publication.documentHash(JSON.stringify([targetId, source.filePath, source.sourceHash, source.startLine, source.endLine, excerpt2])).slice(0, 32);
+}
+function linesOf(content) {
+  return content.split(/\r?\n/);
+}
+function excerptAt(lines2, source) {
+  if (source.endLine > lines2.length) return;
+  return lines2.slice(source.startLine - 1, source.endLine).join("\n");
+}
+function recordPath(id2) {
+  return DIRECTORY + "/" + id2 + ".json";
+}
+async function readRecord(root, id2) {
+  const file = await publication.documentSafePath(root, recordPath(id2));
+  let data;
+  try {
+    const stat = await fs$3.stat(file);
+    if (!stat.isFile() || stat.size > MAX_RECORD_BYTES) throw new Error("Invalid manuscript source record size.");
+    data = JSON.parse(await fs$3.readFile(file, "utf8"));
+  } catch (error) {
+    if (error.code === "ENOENT") return;
+    throw error;
+  }
+  const source = selection(data?.source);
+  if (data?.schemaVersion !== 1 || data.id !== id2 || typeof data.targetId !== "string" || !publication.HASH_ID_RE.test(data.targetId) || typeof data.recordedAt !== "string" || typeof data.source.excerpt !== "string" || Buffer.byteLength(data.source.excerpt) > MAX_EXCERPT_BYTES || sourceId(data.targetId, source, data.source.excerpt) !== id2 || data.source.commit !== void 0 && (typeof data.source.commit !== "string" || !COMMIT.test(data.source.commit))) {
+    throw new Error("Invalid manuscript source record.");
+  }
+  return { id: id2, targetId: data.targetId, recordedAt: data.recordedAt, source: { ...source, excerpt: data.source.excerpt, commit: data.source.commit } };
+}
+async function records(root) {
+  let names2;
+  try {
+    names2 = await fs$3.readdir(await publication.documentSafePath(root, DIRECTORY));
+  } catch (error) {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  }
+  const result = [];
+  for (const name of names2.sort()) {
+    const id2 = name.slice(0, -5);
+    if (!name.endsWith(".json") || !ID.test(id2)) continue;
+    const record2 = await readRecord(root, id2);
+    if (record2) result.push(record2);
+  }
+  return result.sort((a, b) => b.recordedAt.localeCompare(a.recordedAt) || a.id.localeCompare(b.id));
+}
+async function saveRecord(root, record2) {
+  const file = await publication.documentSafePath(root, recordPath(record2.id));
+  await fs$3.mkdir(path__namespace.dirname(file), { recursive: true });
+  const temporary = await publication.documentSafePath(root, recordPath(record2.id) + ".tmp-" + randomBytes$1(8).toString("hex"));
+  try {
+    await fs$3.writeFile(temporary, JSON.stringify({ schemaVersion: 1, ...record2 }, null, 2) + "\n", { flag: "wx", mode: 384 });
+    try {
+      await fs$3.link(temporary, file);
+    } catch (error) {
+      if (error.code !== "EEXIST") throw error;
+    }
+  } finally {
+    await fs$3.rm(temporary, { force: true });
+  }
+  const saved = await readRecord(root, record2.id);
+  if (!saved || saved.source.excerpt !== record2.source.excerpt) throw new Error("The saved manuscript source could not be verified.");
+  return saved;
+}
+async function addManuscriptSource(root, snapshot, input) {
+  const source = selection(input?.source), targetId = input?.targetId;
+  if (typeof targetId !== "string" || !publication.HASH_ID_RE.test(targetId)) throw new ManuscriptRelationError(400, "Choose a formal object.");
+  const pages = snapshot.state.pages;
+  const draft = pages.find((page) => page.filePath === source.filePath);
+  const target = snapshot.state.labels?.[targetId];
+  if (draft?.documentMode !== "draft" || !target || !isTarget(target.type)) {
+    throw new ManuscriptRelationError(409, "The draft or formal target is no longer available.");
+  }
+  const sourceText = snapshot.documents.get(source.filePath), targetText = snapshot.documents.get(target.filePath);
+  if (sourceText === void 0 || targetText === void 0 || publication.documentHash(sourceText) !== source.sourceHash) {
+    throw new ManuscriptRelationError(409, "The selected draft has changed. Select the source again.");
+  }
+  const excerpt2 = excerptAt(linesOf(sourceText), source);
+  if (!excerpt2?.trim() || Buffer.byteLength(excerpt2) > MAX_EXCERPT_BYTES) {
+    throw new ManuscriptRelationError(400, "Select a nonempty source passage of at most 48 KiB.");
+  }
+  const previous = await readReaderGitPrevious(root, source.filePath, sourceText);
+  const commit = previous.content !== void 0 && excerptAt(linesOf(previous.content), source) === excerpt2 ? previous.commit : void 0;
+  const [onDiskSource, onDiskTarget] = await Promise.all([source.filePath, target.filePath].map(async (file) => fs$3.readFile(await publication.documentSafePath(root, file), "utf8")));
+  if (onDiskSource !== sourceText || onDiskTarget !== targetText) {
+    throw new ManuscriptRelationError(409, "The draft or formal target has changed. Refresh the Reader.");
+  }
+  return saveRecord(root, {
+    id: sourceId(targetId, source, excerpt2),
+    targetId,
+    recordedAt: (/* @__PURE__ */ new Date()).toISOString(),
+    source: { ...source, excerpt: excerpt2, ...commit ? { commit } : {} }
+  });
+}
+function presentObject(snapshot, id2, label2) {
+  return {
+    id: id2,
+    kind: label2.type,
+    title: label2.title || id2,
+    filePath: label2.filePath,
+    line: (label2.startLine ?? 0) + 1,
+    display: [publication.typeName(snapshot.state.config, label2.type), publication.formatDisplayNumber(label2)].filter(Boolean).join(" ")
+  };
+}
+function exampleRelations(snapshot, filePath, labels) {
+  const byFile = /* @__PURE__ */ new Map();
+  for (const [id2, label2] of Object.entries(labels)) {
+    if (!publication.HASH_ID_RE.test(id2) || !isExample(label2.type) || label2.startLine === void 0) continue;
+    const list = byFile.get(label2.filePath) || [];
+    list.push({ id: id2, label: label2 });
+    byFile.set(label2.filePath, list);
+  }
+  const result = /* @__PURE__ */ new Map();
+  for (const ref2 of snapshot.state.references) {
+    const target = labels[ref2.id];
+    if (!target || !publication.HASH_ID_RE.test(ref2.id) || !isTarget(target.type) || target.filePath !== filePath && ref2.file !== filePath) continue;
+    const owner = byFile.get(ref2.file)?.find(({ label: label2 }) => ref2.line >= label2.startLine + 1 && ref2.line <= (label2.endLine ?? label2.startLine) + 1);
+    if (!owner || owner.id === ref2.id) continue;
+    const key = owner.id + ":" + ref2.id;
+    if (result.has(key)) continue;
+    const context = linesOf(snapshot.documents.get(ref2.file) || "")[ref2.line - 1] || "";
+    const index = Math.max(0, context.indexOf("@" + ref2.id) - 55);
+    result.set(key, {
+      example: presentObject(snapshot, owner.id, owner.label),
+      target: presentObject(snapshot, ref2.id, target),
+      referenceLine: ref2.line,
+      context: (index ? "…" : "") + context.slice(index, index + 220) + (context.length > index + 220 ? "…" : "")
+    });
+  }
+  return [...result.values()];
+}
+async function readManuscriptRelations(root, snapshot, filePath) {
+  if (!snapshot.documents.has(filePath)) throw new ManuscriptRelationError(404, "Open a manuscript in the bound project.");
+  const pages = new Map(snapshot.state.pages.map((page) => [page.filePath, page]));
+  const labels = snapshot.state.labels;
+  const targets = Object.entries(labels).filter(([id2, label2]) => publication.HASH_ID_RE.test(id2) && label2.filePath === filePath && isTarget(label2.type)).map(([id2, label2]) => presentObject(snapshot, id2, label2)).sort((a, b) => a.line - b.line);
+  const sources = (await records(root)).filter((record2) => labels[record2.targetId]?.filePath === filePath || record2.source.filePath === filePath).map((record2) => {
+    const source = record2.source, sourceText = snapshot.documents.get(source.filePath);
+    const sourceTitle = pages.get(source.filePath)?.title || path__namespace.basename(source.filePath);
+    const currentSource = sourceText !== void 0 && excerptAt(linesOf(sourceText), source) === source.excerpt ? { filePath: source.filePath, line: source.startLine, title: sourceTitle } : void 0;
+    const label2 = labels[record2.targetId];
+    return { ...record2, sourceTitle, currentSource, target: label2 && presentObject(snapshot, record2.targetId, label2) };
+  });
+  return { filePath, targets, sources, examples: exampleRelations(snapshot, filePath, labels) };
 }
 const symbols = {
   "α": "alpha",
@@ -8923,6 +9262,7 @@ const MIME_TYPES = {
   ".jpeg": "image/jpeg",
   ".jpg": "image/jpeg",
   ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".png": "image/png",
   ".svg": "image/svg+xml",
@@ -9182,6 +9522,10 @@ async function sendStaticFile(response, staticRoot, requestPath) {
     sendText(response, 404, "Formula renderer assets use the authenticated formula route.");
     return;
   }
+  if (/^manuscript-relations(?:\/|$)/i.test(publication.toPosix(relativePath2))) {
+    sendText(response, 404, "Manuscript panel assets use the bound Reader route.");
+    return;
+  }
   const absolutePath = resolveWorkspacePath(staticRoot, relativePath2);
   if (!absolutePath || !await pathExists$1(absolutePath)) {
     sendText(response, 404, "Math Workspace asset not found.");
@@ -9234,6 +9578,7 @@ async function startReaderServer(options) {
     stateFilePath: options.recentProjectsPath,
     chooseDirectory: options.chooseProjectDirectory
   });
+  const revisionReviewDirectory = options.recentProjectsPath ? path__namespace.join(path__namespace.dirname(options.recentProjectsPath), "revision-review") : mathWorkspaceStatePath("revision-review");
   const symbolAudit = new SymbolAuditService();
   const requestToken = randomBytes(24).toString("hex");
   const archiveApi = new ArchiveReaderApi();
@@ -9282,7 +9627,8 @@ data: ${JSON.stringify(value)}
         await unregisterReaderInstance(serverUrl, options.locationRegistryPath);
       }
       if (rootPath) {
-        await registerReaderInstance({ rootPath, url: serverUrl, token: bridgeToken }, options.locationRegistryPath);
+        const mode = workspace instanceof PlainReaderSource ? "reading" : "workspace";
+        await registerReaderInstance({ rootPath, mode, url: serverUrl, token: bridgeToken }, options.locationRegistryPath);
       }
     } catch (error) {
       console.warn(`[math-workspace] Could not publish Reader location bridge: ${error instanceof Error ? error.message : String(error)}`);
@@ -9294,22 +9640,26 @@ data: ${JSON.stringify(value)}
       const previousRoot = rootPath;
       if (rootPath) await symbolAudit.cancel(rootPath);
       if (rootPath) await leanLanguage.closeProject(rootPath);
-      const target = await resolveReaderTarget(inputPath, readingOnly);
-      if (initialPagePath) target.pagePath = initialPagePath;
+      const target = await resolveReaderTarget(inputPath, readingOnly, initialPagePath);
       let nextWorkspace;
       configurationError = target.configurationError;
       if (!configurationError) {
-        nextWorkspace = target.mode === "reading" ? new PlainReaderSource(target.rootPath, target.pagePath) : new publication.ReaderWorkspace(target.rootPath, { deferLean: true });
+        nextWorkspace = target.mode === "reading" ? new PlainReaderSource(target.rootPath, target.pagePath) : new publication.ReaderWorkspace(target.rootPath, { deferLean: true, initialPagePath: target.pagePath });
         try {
           await nextWorkspace.start();
+          if (nextWorkspace instanceof publication.ReaderWorkspace && target.pagePath && !nextWorkspace.current().state.pages.some((page) => page.filePath === target.pagePath)) {
+            await nextWorkspace.close();
+            nextWorkspace = new PlainReaderSource(target.rootPath, target.pagePath);
+            await nextWorkspace.start();
+          }
         } catch (error) {
           await nextWorkspace.close();
-          if (target.mode === "reading") throw error;
+          if (nextWorkspace instanceof PlainReaderSource) throw error;
           configurationError = error instanceof Error ? error.message : String(error);
           nextWorkspace = void 0;
         }
       }
-      if (nextWorkspace && target.mode === "workspace") await projects.remember(target.rootPath);
+      if (nextWorkspace instanceof publication.ReaderWorkspace) await projects.remember(target.rootPath);
       pendingTarget = configurationError ? target : void 0;
       const previousWorkspace = workspace;
       const previousUnsubscribe = unsubscribe;
@@ -9329,7 +9679,7 @@ data: ${JSON.stringify(value)}
   const server = http.createServer(async (request, response) => {
     try {
       const url2 = new URL$1(request.url || "/", "http://127.0.0.1");
-      if (url2.pathname.startsWith("/api/lean-") || url2.pathname === "/api/publication" || url2.pathname.startsWith("/api/publication/") || url2.pathname === "/api/formula-runtime" || url2.pathname.startsWith("/api/reading/") || url2.pathname === "/api/create-page" || url2.pathname.startsWith("/api/create-page/") || url2.pathname === "/api/projects/recent/remove") {
+      if (url2.pathname.startsWith("/api/lean-") || url2.pathname === "/api/publication" || url2.pathname.startsWith("/api/publication/") || url2.pathname === "/api/formula-runtime" || url2.pathname.startsWith("/api/reading/") || url2.pathname === "/api/create-page" || url2.pathname.startsWith("/api/create-page/") || url2.pathname === "/api/projects/recent/remove" || url2.pathname === "/api/revision-review" || url2.pathname === "/api/manuscript-relations" || url2.pathname === "/api/manuscript-relations-panel") {
         if (projectChanging) {
           sendText(response, 409, "The Reader is changing its bound project. Retry after it finishes.");
           return;
@@ -9898,6 +10248,75 @@ data: ${JSON.stringify({
         sendText(response, 405, "Symbol audit supports GET and POST.");
         return;
       }
+      if (url2.pathname === "/api/manuscript-relations" || url2.pathname === "/api/manuscript-relations-panel") {
+        if (!requireRequestToken(request, response, requestToken)) return;
+        const boundRoot = rootPath, boundWorkspace = workspace;
+        const current = () => boundRoot === rootPath && boundWorkspace === workspace && !projectChanging;
+        if (!current() || request.headers?.["x-math-workspace-project"] !== createHash("sha256").update(boundRoot).digest("hex")) {
+          sendText(response, 409, "The manuscript project changed. Refresh the Reader.");
+          return;
+        }
+        if (url2.pathname === "/api/manuscript-relations-panel") {
+          if (request.method !== "GET") {
+            sendText(response, 405, "The manuscript panel uses GET.");
+            return;
+          }
+          await sendStaticFile(response, path__namespace.join(staticRoot, "manuscript-relations"), "/panel.mjs");
+          return;
+        }
+        try {
+          let data;
+          if (request.method === "GET") data = await readManuscriptRelations(boundRoot, snapshot, url2.searchParams.get("path") || "");
+          else if (request.method === "POST") {
+            const body = await readJsonRequest(request);
+            if (!current()) {
+              sendText(response, 409, "The manuscript project changed. Refresh the Reader.");
+              return;
+            }
+            data = await addManuscriptSource(boundRoot, boundWorkspace.current(), body);
+          } else {
+            sendText(response, 405, "Manuscript relations use GET to read and POST to record a source.");
+            return;
+          }
+          if (!current()) {
+            sendText(response, 409, "The manuscript project changed. Refresh the Reader.");
+            return;
+          }
+          sendJson(response, 200, data);
+        } catch (error) {
+          if (error instanceof ManuscriptRelationError) sendText(response, error.status, error.message);
+          else throw error;
+        }
+        return;
+      }
+      if (url2.pathname === "/api/revision-review") {
+        if (request.method !== "POST") {
+          sendText(response, 405, "Opening revision review uses POST.");
+          return;
+        }
+        if (!requireRequestToken(request, response, requestToken)) return;
+        const boundRoot = rootPath;
+        if (request.headers?.["x-math-workspace-project"] !== createHash("sha256").update(boundRoot).digest("hex")) {
+          sendText(response, 409, "The review project changed. Reopen revision review.");
+          return;
+        }
+        const body = await readJsonRequest(request);
+        if (body?.base !== void 0 && !isReaderGitBase(body.base)) {
+          sendText(response, 400, "Invalid review baseline.");
+          return;
+        }
+        if (rootPath !== boundRoot || projectChanging) {
+          sendText(response, 409, "The review project changed. Reopen revision review.");
+          return;
+        }
+        const review = await openRevisionReview(boundRoot, revisionReviewDirectory, body?.base);
+        if (!review || rootPath !== boundRoot || projectChanging) {
+          sendText(response, 409, "The review project or revision list changed. Reopen revision review.");
+          return;
+        }
+        sendJson(response, 200, review);
+        return;
+      }
       if (request.method !== "GET") {
         sendText(response, 405, "Math Workspace is read-only.");
         return;
@@ -9958,8 +10377,13 @@ data: ${JSON.stringify({
           sendJson(response, 200, { ...result, revision: snapshot.revision });
           return;
         }
+        const base = url2.searchParams.get("base") ?? void 0;
+        if (base !== void 0 && !isReaderGitBase(base)) {
+          sendText(response, 400, "Invalid review baseline.");
+          return;
+        }
         if (url2.pathname === "/api/file-changes") {
-          const changes2 = await readReaderGitFileChanges(boundRoot, snapshot.documents);
+          const changes2 = await readReaderGitFileChanges(boundRoot, snapshot.documents, base);
           if (rootPath !== boundRoot || projectChanging) {
             sendText(response, 409, "The page project changed. Refresh the Reader.");
             return;
@@ -9972,7 +10396,7 @@ data: ${JSON.stringify({
           sendText(response, 404, "Markdown page not found in the bound project.");
           return;
         }
-        const changes = url2.pathname === "/api/page-before" ? await readReaderGitPrevious(boundRoot, filePath, content) : await readReaderGitChanges(boundRoot, filePath, content);
+        const changes = url2.pathname === "/api/page-before" ? await readReaderGitPrevious(boundRoot, filePath, content, base) : await readReaderGitChanges(boundRoot, filePath, content, base);
         if (rootPath !== boundRoot || projectChanging) {
           sendText(response, 409, "The page project changed. Refresh the Reader.");
           return;
@@ -9983,6 +10407,15 @@ data: ${JSON.stringify({
           const priorState = publication.scanFormalDocuments(sources, snapshot.state.config, snapshot.state.symbols, snapshot.state.definitions);
           const prior = { ...snapshot, state: { ...snapshot.state, ...priorState } };
           sendJson(response, 200, { ...changes, labels: labelsForContent(prior, changes.content), pages: priorState.pages.map((page) => decoratePage(page, snapshot.state.config)) });
+          return;
+        }
+        if (base !== void 0 && "ranges" in changes) {
+          const reviewed = await readRevisionReviewObjects(boundRoot, snapshot, content, base, changes);
+          if (rootPath !== boundRoot || projectChanging) {
+            sendText(response, 409, "The page project changed. Refresh the Reader.");
+            return;
+          }
+          sendJson(response, 200, reviewed);
           return;
         }
         sendJson(response, 200, changes);
@@ -30517,7 +30950,6 @@ class WorkspaceQueries {
 }
 const { randomUUID } = require("node:crypto");
 const { performance } = require("node:perf_hooks");
-const fs$3 = require("node:fs/promises");
 const { fetch, AbortController: AbortController$1, TextDecoder } = globalThis;
 class ReaderAppGateway {
   constructor(defaultRoot, startReader = startReaderServer) {
@@ -30535,13 +30967,13 @@ class ReaderAppGateway {
   issueOpenRequest() {
     return { session: this.session, sequence: ++this.launchSequence, issuedAt: performance.timeOrigin + performance.now() };
   }
-  async open(key, projectRoot2, launcher = false, pagePath, request, resume = false, failed = false) {
+  async open(key, projectRoot2, launcher = false, pagePath, request, resume = false, failed = false, restoredPage = false) {
     if (this.closed) throw new Error("Math Workspace panel is closed.");
     if (!/^[a-f0-9]{32}$/.test(key)) throw new Error("Invalid Reader view identity.");
     if (this.closedViews.has(key)) throw new Error("Math Workspace panel is closed.");
     if (request && (!Number.isSafeInteger(request.sequence) || request.sequence < 1 || request.session === this.session && request.sequence > this.launchSequence)) throw new Error("Invalid Reader opening request.");
     const previous = this.attempts.get(key);
-    const target = JSON.stringify([projectRoot2 || "", launcher, pagePath || "", failed]);
+    const target = JSON.stringify([projectRoot2 || "", launcher, pagePath || "", failed, restoredPage]);
     if (request && previous?.request) {
       const last = previous.request;
       const sameSession = request.session === last.session;
@@ -30564,7 +30996,7 @@ class ReaderAppGateway {
       attempt.pending = Promise.resolve({ ready: false });
       return attempt.pending;
     }
-    const pending = this.replace(key, attempt, projectRoot2, launcher, pagePath);
+    const pending = this.replace(key, attempt, projectRoot2, launcher, pagePath, restoredPage);
     attempt.pending = pending;
     if (!this.creating.has(key)) this.creating.set(key, /* @__PURE__ */ new Set());
     this.creating.get(key).add(pending);
@@ -30575,36 +31007,17 @@ class ReaderAppGateway {
       if (!this.creating.get(key)?.size) this.creating.delete(key);
     }
   }
-  async replace(key, attempt, projectRoot2, launcher = false, pagePath) {
+  async replace(key, attempt, projectRoot2, launcher, pagePath, restoredPage) {
     const requested = projectRoot2 || (launcher ? void 0 : this.defaultRoot);
-    const target = requested ? await resolveReaderTarget(path__namespace.resolve(requested)) : void 0;
-    if (pagePath) {
-      if (!target || path__namespace.isAbsolute(pagePath) || pagePath.includes("\\") || path__namespace.extname(pagePath).toLowerCase() !== ".md") throw new Error("Choose a Markdown page inside the selected folder.");
-      const page = await fs$3.realpath(path__namespace.resolve(target.rootPath, pagePath));
-      const relative = path__namespace.relative(target.rootPath, page);
-      if (!relative || relative.startsWith(".." + path__namespace.sep) || relative === ".." || path__namespace.isAbsolute(relative) || !(await fs$3.stat(page)).isFile()) throw new Error("Choose a Markdown page inside the selected folder.");
-    }
-    const reader = await this.startReader({ rootPath: target?.rootPath, initialPagePath: pagePath || target?.pagePath });
+    if (pagePath && !requested) throw new Error("Choose a Markdown page inside the selected folder.");
+    let target = requested ? await resolveReaderTarget(requested, false, restoredPage ? void 0 : pagePath) : void 0;
+    if (restoredPage && pagePath && target?.mode === "reading") target = await resolveReaderTarget(target.rootPath, false, pagePath);
+    const reader = await this.startReader({ rootPath: target?.rootPath, initialPagePath: target?.pagePath });
     if (this.closed || this.attempts.get(key) !== attempt) {
       await reader.close();
       throw new Error("Reader opening request was superseded.");
     }
-    const selectedPage = pagePath || target?.pagePath;
-    if (selectedPage && !target?.configurationError) {
-      try {
-        const response = await fetch(reader.url + "/api/page?path=" + encodeURIComponent(selectedPage));
-        if (!response.ok) throw new Error("The selected Markdown page is unavailable in this Reader.");
-        await response.body?.cancel();
-      } catch (error) {
-        await reader.close();
-        throw error;
-      }
-    }
-    if (this.closed || this.attempts.get(key) !== attempt) {
-      await reader.close();
-      throw new Error("Reader opening request was superseded.");
-    }
-    const view = { reader, openedRoot: reader.rootPath, pagePath: selectedPage, abort: new AbortController$1(), events: [], sequence: 0, listeners: /* @__PURE__ */ new Set() };
+    const view = { reader, openedRoot: reader.rootPath, pagePath: target?.pagePath, abort: new AbortController$1(), events: [], sequence: 0, listeners: /* @__PURE__ */ new Set() };
     const previous = this.views.get(key);
     this.views.set(key, view);
     void this.watch(view);
@@ -30732,10 +31145,7 @@ async function readerAppHtml() {
   const script = html.match(/<script[^>]+src="([^"]+\.js)"[^>]*><\/script>/);
   if (!stylesheet || !script) throw new Error("Build the Math Workspace Reader before opening the plugin.");
   let css = await fs__namespace.readFile(path__namespace.join(root, stylesheet[1]), "utf8");
-  css = css.replace(/src:([^;}]+);/g, (declaration, sources) => {
-    const woff2 = sources.match(/url\(([^)]+\.woff2)\)\s*format\(["']?woff2["']?\)/);
-    return woff2 ? "src:" + woff2[0] + ";" : declaration;
-  });
+  css = css.replace(/src:(url\([^)]+\)\s*format\(["']?woff2["']?\))(?:,\s*url\([^)]+\)\s*format\([^)]+\))+/g, "src:$1");
   const fonts = [...new Set([...css.matchAll(/url\(([^)]+\.woff2)\)/g)].map((match) => match[1]))];
   for (const font of fonts) {
     const bytes = await fs__namespace.readFile(path__namespace.join(root, "assets", font.replace(/^["']|["']$/g, "")));
@@ -30886,7 +31296,10 @@ function registerReaderApp(server, defaultRoot) {
       mimeType: "text/html;profile=mcp-app",
       text: await readerAppHtml(),
       _meta: {
-        ui: { csp: { frameDomains: ["blob:"], connectDomains: [], resourceDomains: ["data:", "blob:"] }, prefersBorder: false },
+        ui: {
+          csp: { frameDomains: ["blob:"], connectDomains: [], resourceDomains: ["data:", "blob:", "https://raw.githubusercontent.com"] },
+          prefersBorder: false
+        },
         "openai/ui": { availableDisplayModes: ["inline", "fullscreen"], preferredDisplayMode: "fullscreen" },
         "openai/widgetPrefersBorder": false
       }
@@ -30933,7 +31346,7 @@ function registerReaderApp(server, defaultRoot) {
   for (const entrypoint of ["global", "thread"]) {
     server.registerTool(entrypoint === "global" ? "open_workspace" : "open_reader", {
       title: "Math Workspace",
-      description: entrypoint === "global" ? "Open the current local project or Markdown folder; unconfigured documents use reading mode." : "Read the current conversation directory beside this conversation. An explicitly selected file or project overrides that directory; missing context opens the chooser.",
+      description: entrypoint === "global" ? "Open the current local project or Markdown folder. Files outside the project page list use reading mode." : "Read the current conversation directory beside this conversation. An explicitly selected file or project overrides that directory; missing context opens the chooser.",
       inputSchema: { projectRoot: projectRoot2, pagePath },
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       _meta: {
@@ -30949,12 +31362,12 @@ function registerReaderApp(server, defaultRoot) {
           if (!base) throw new Error("Choose an absolute local file or folder, or open from a conversation with a local directory.");
           requested = path__namespace.resolve(base, requested);
         }
-        const target = requested ? await resolveReaderTarget(path__namespace.resolve(requested)) : void 0;
+        const target = requested ? await resolveReaderTarget(requested, false, input.pagePath) : void 0;
         const root = target?.rootPath;
         const reader = {
           launcher: !root,
           ...root ? { projectRoot: root } : {},
-          ...input.pagePath || target?.pagePath ? { pagePath: input.pagePath || target?.pagePath } : {}
+          ...target?.pagePath ? { pagePath: target.pagePath } : {}
         };
         return {
           content: [{ type: "text", text: "Math Workspace Reader is ready." }],
@@ -30977,11 +31390,12 @@ function registerReaderApp(server, defaultRoot) {
       launcher: booleanType().optional(),
       openRequest,
       resume: booleanType().optional(),
-      failed: booleanType().optional()
+      failed: booleanType().optional(),
+      restoredPage: booleanType().optional()
     },
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     _meta: { ui: { visibility: ["app"] } }
-  }, async ({ viewKey, projectRoot: projectRoot22, pagePath: pagePath2, scrollTop, launcher, openRequest: openRequest2, resume, failed }) => {
+  }, async ({ viewKey, projectRoot: projectRoot22, pagePath: pagePath2, launcher, openRequest: openRequest2, resume, failed, restoredPage }) => {
     try {
       return { content: [], structuredContent: await gateway.open(
         viewKey,
@@ -30990,7 +31404,8 @@ function registerReaderApp(server, defaultRoot) {
         pagePath2,
         openRequest2 ? { session: openRequest2.session, sequence: openRequest2.sequence, issuedAt: openRequest2.issuedAt } : void 0,
         resume,
-        failed
+        failed,
+        restoredPage
       ) };
     } catch (error) {
       return { isError: true, content: [{ type: "text", text: error instanceof Error ? error.message : String(error) }] };
@@ -31111,13 +31526,12 @@ class ReaderServerRegistry {
   async open(projectRoot2, pagePath) {
     const requestedRoot = projectRoot2 || this.options.rootPath;
     if (!requestedRoot) return this.openLauncher();
-    const target = await resolveReaderTarget(path__namespace.resolve(requestedRoot));
-    const rootPath = target.rootPath;
-    const page = normalizePagePath(pagePath || target.pagePath);
-    const key = `project:${rootPath}`;
+    const target = await resolveReaderTarget(requestedRoot, false, normalizePagePath(pagePath));
+    const { rootPath, pagePath: page } = target;
+    const key = JSON.stringify([rootPath, target.mode, !!page, target.configurationError && page]);
     let reader = this.servers.get(key);
     if (!reader) {
-      reader = await startReaderServer({ rootPath, initialPagePath: page, port: this.options.port || 0 });
+      reader = await startReaderServer({ rootPath, initialPagePath: page, port: this.servers.size ? 0 : this.options.port || 0 });
       this.servers.set(key, reader);
     }
     const url = page ? `${reader.url}/?path=${encodeURIComponent(page)}` : reader.url;
@@ -31132,7 +31546,7 @@ class ReaderServerRegistry {
     const key = "launcher";
     let reader = this.servers.get(key);
     if (!reader) {
-      reader = await startReaderServer({ port: this.options.port || 0 });
+      reader = await startReaderServer({ port: this.servers.size ? 0 : this.options.port || 0 });
       this.servers.set(key, reader);
     }
     return { url: reader.url };
@@ -31243,7 +31657,7 @@ ${JSON.stringify(result, null, 2)}`
   }, ({ strictChapters, projectRoot: root }) => query(() => queries.verify(strictChapters, root), "Math Workspace read-only validation completed."));
   server.registerTool("open", {
     title: "Open Math Workspace",
-    description: "Open a local Markdown file or folder, with workspace tools for configured projects and reading mode otherwise.",
+    description: "Open the selected local Markdown file or folder. Files outside the project page list use reading mode.",
     inputSchema: {
       projectRoot: stringType().optional().describe("Explicit local file or folder. Otherwise use the current conversation directory; without context, open the chooser."),
       pagePath: stringType().optional().describe("Project-relative Markdown path to open, such as book/01-foundations.md.")
@@ -31426,7 +31840,7 @@ function openExternal(url) {
 function delay(milliseconds) {
   return new Promise((resolve2) => setTimeout(resolve2, milliseconds));
 }
-async function startReaderAndLocate(cliPath, rootPath, location, inputPath = rootPath) {
+async function startReaderAndLocate(cliPath, rootPath, mode, location, inputPath) {
   const child = spawn(process.execPath, [cliPath, "serve", inputPath, "--port", "0"], {
     cwd: rootPath,
     detached: true,
@@ -31448,7 +31862,7 @@ async function startReaderAndLocate(cliPath, rootPath, location, inputPath = roo
       if (exitCode !== void 0) {
         throw new Error(`Math Workspace exited before startup with status ${exitCode ?? "signal"}.`);
       }
-      const dispatch = await dispatchReaderLocation(rootPath, location);
+      const dispatch = await dispatchReaderLocation(rootPath, location, void 0, mode);
       if (dispatch) return dispatch;
       await delay(80);
     }
@@ -31477,9 +31891,8 @@ async function openInput(rawInput, cliPath) {
   } catch (_error) {
     throw new Error("The selected Markdown file does not exist.");
   }
-  const { rootPath } = await resolveReaderTarget(canonicalPath);
-  const filePath = path__namespace.relative(rootPath, canonicalPath).replaceAll(path__namespace.sep, "/");
-  if (!filePath || filePath.startsWith("../") || path__namespace.isAbsolute(filePath)) {
+  const { rootPath, mode, pagePath: filePath } = await resolveReaderTarget(canonicalPath);
+  if (!filePath) {
     throw new Error("The selected file is outside its Math Workspace project.");
   }
   const location = {
@@ -31487,13 +31900,13 @@ async function openInput(rawInput, cliPath) {
     line: integerLocation(input.location?.line),
     column: integerLocation(input.location?.column)
   };
-  const existing = await dispatchReaderLocation(rootPath, location);
+  const existing = await dispatchReaderLocation(rootPath, location, void 0, mode);
   if (existing) {
     if (existing.delivered === 0) openExternal(existing.url);
     console.log(`${existing.delivered > 0 ? "Located in" : "Opened"} Math Workspace: ${existing.url}`);
     return;
   }
-  const started = await startReaderAndLocate(cliPath, rootPath, location, canonicalPath);
+  const started = await startReaderAndLocate(cliPath, rootPath, mode, location, canonicalPath);
   if (started.delivered === 0) openExternal(started.url);
   console.log(`${started.delivered > 0 ? "Located in" : "Opened"} Math Workspace: ${started.url}`);
 }
@@ -34329,9 +34742,9 @@ function parseReaderArgs(args, commandName = "serve") {
       continue;
     }
     if (arg === "--help" || arg === "help") {
-      console.log(`Usage: math-workspace ${commandName} [project-dir] [--port 0]`);
-      if (commandName === "serve") console.log("Omit project-dir to choose a local project in Math Workspace.");
-      if (commandName === "open") console.log("Omit project-dir to use the nearest prepared project, or open the local launcher.");
+      console.log(`Usage: math-workspace ${commandName} [file.md|folder] [--port 0]`);
+      if (commandName === "serve") console.log("Omit the path to choose a local project in Math Workspace.");
+      if (commandName === "open") console.log("Omit the path to open from the current directory.");
       process.exitCode = 0;
       return { port: 0, help: true };
     }

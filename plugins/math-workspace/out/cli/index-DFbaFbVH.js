@@ -6777,6 +6777,9 @@ function parseNumberingUnit(basename) {
     appendix: label
   };
 }
+function isFormalPagePath(filePath) {
+  return Boolean(unnumberedPageKind(filePath) || parseNumberingUnit(path__namespace.posix.basename(filePath)));
+}
 function parseMarkdownHeadingLine(line) {
   const match2 = line.match(/^[ \t]{0,3}(#{1,6})[ \t]+(.+?)\s*$/);
   if (!match2) return void 0;
@@ -10440,6 +10443,21 @@ async function readConfig(rootPath) {
   }
   return mergeConfig(JSON.parse(await fs__namespace.readFile(configPath2, "utf8")));
 }
+function scansFormalDirectory(directory, config2) {
+  return path__namespace.posix.basename(directory) !== ".lake" && !shouldExcludeScanPath(directory, config2);
+}
+function scansDraftDirectory(directory, collections) {
+  return !isHardIgnoredDirectory(path__namespace.posix.basename(directory)) && collections.some((collection) => collectionMayContainPath(directory, collection));
+}
+function isWorkspacePagePath(filePath, config2) {
+  const directories = [];
+  for (let directory = path__namespace.posix.dirname(filePath); directory !== "." && directory !== "/"; directory = path__namespace.posix.dirname(directory)) {
+    directories.push(directory);
+  }
+  if (isFormalPagePath(filePath) && !shouldExcludeScanPath(filePath, config2) && directories.every((directory) => scansFormalDirectory(directory, config2))) return true;
+  const collections = documentCollections(config2);
+  return !!findDocumentCollection(filePath, collections) && directories.every((directory) => scansDraftDirectory(directory, collections));
+}
 async function collectMarkdownFiles(rootPath, config2, directory = rootPath, files = [], budget, inputs) {
   await inputs?.track(directory);
   const entries = await fs__namespace.readdir(directory, { withFileTypes: true });
@@ -10448,7 +10466,7 @@ async function collectMarkdownFiles(rootPath, config2, directory = rootPath, fil
     const absolutePath = path__namespace.join(directory, entry.name);
     const relativePath = toPosix(path__namespace.relative(rootPath, absolutePath));
     if (entry.isDirectory()) {
-      if (entry.name !== ".lake" && !shouldExcludeScanPath(relativePath, config2)) {
+      if (scansFormalDirectory(relativePath, config2)) {
         await collectMarkdownFiles(rootPath, config2, absolutePath, files, budget, inputs);
       }
       continue;
@@ -10465,12 +10483,10 @@ async function collectDraftMarkdownFiles(rootPath, collections, directory = root
   const entries = await fs__namespace.readdir(directory, { withFileTypes: true });
   for (const entry of entries) {
     if (budget && --budget.entries < 0) throw new Error("Source watcher inspection limit reached.");
-    if (entry.isDirectory() && isHardIgnoredDirectory(entry.name)) continue;
     const absolutePath = path__namespace.join(directory, entry.name);
     const relativePath = toPosix(path__namespace.relative(rootPath, absolutePath));
     if (entry.isDirectory()) {
-      const collectionCouldContain = collections.some((collection) => collectionMayContainPath(relativePath, collection));
-      if (collectionCouldContain) {
+      if (scansDraftDirectory(relativePath, collections)) {
         await collectDraftMarkdownFiles(rootPath, collections, absolutePath, files, budget, inputs);
       }
       continue;
@@ -10799,6 +10815,7 @@ class ReaderWorkspace {
           { ...this.options, inputs, trackDocumentState: false }
         );
         if (this.closed) return;
+        refreshed.state.initialPagePath = this.options.initialPagePath;
         if (this.snapshot) for (const file of /* @__PURE__ */ new Set([...this.snapshot.documents.keys(), ...refreshed.documents.keys()])) {
           if (this.snapshot.documents.get(file) !== refreshed.documents.get(file) && !changedPaths.includes(file)) changedPaths.push(file);
         }
@@ -12181,7 +12198,7 @@ class LeanReviewService {
     await Promise.all([...this.jobs.values()].map((active) => active.promise));
   }
 }
-const version = "0.13.2";
+const version = "0.14.0";
 const MAX_BYTES$1 = 200 * 1024 * 1024;
 function publicationZip(files, modes = /* @__PURE__ */ new Map()) {
   if (files.size > 1e4) throw new Error("The publication package exceeds 10,000 files.");
@@ -14579,7 +14596,7 @@ class PublicationService {
   }
   async withDocumentMilestones(result, profileId, buildId2) {
     try {
-      const { recordPublishedDocumentMilestones } = await Promise.resolve().then(() => require("./document-history-sources-Bf7-DlS7.js"));
+      const { recordPublishedDocumentMilestones } = await Promise.resolve().then(() => require("./document-history-sources-BM2xhIys.js"));
       await recordPublishedDocumentMilestones(this.store.root, profileId, buildId2);
     } catch (error2) {
       return { ...result, milestoneWarning: error2 instanceof Error ? error2.message : String(error2) };
@@ -14635,8 +14652,10 @@ exports.formatPageReference = formatPageReference;
 exports.historyId = historyId;
 exports.installedToolchainRoot = installedToolchainRoot;
 exports.isHardIgnoredDirectory = isHardIgnoredDirectory;
+exports.isMainlineKind = isMainlineKind;
 exports.isPageLabelType = isPageLabelType;
 exports.isPedagogicalKind = isPedagogicalKind;
+exports.isWorkspacePagePath = isWorkspacePagePath;
 exports.leanProjects = leanProjects;
 exports.literalMarkdownMask = literalMarkdownMask;
 exports.loadWorkspaceSnapshot = loadWorkspaceSnapshot;
