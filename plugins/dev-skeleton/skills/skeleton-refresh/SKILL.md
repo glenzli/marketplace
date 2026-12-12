@@ -5,35 +5,23 @@ description: Update existing repository orientation when durable intent, source 
 
 # Skeleton Refresh
 
-Update only durable orientation, preserving a design record's separate purpose.
+Would the existing guidance send a maintainer to the wrong place or lead them to rely on an
+outdated assumption? Changes to purpose, platform or release boundaries, authority, ownership,
+invariants, review priorities, or red lines can warrant a refresh. Routine implementation and
+test churn rarely do.
 
-Prefer `SKELETON.md`, otherwise legacy `DEV_SKELETON.md` or the repository's declared orientation
-entry. If none exists, report the gap; use `skeleton-init` when adoption is in scope. Do not create
-a competing map just to match a filename.
+## Existing Orientation
 
-## Refresh For
+Prefer `SKELETON.md`, falling back to legacy `DEV_SKELETON.md` or the project's declared entry.
+Respect the separate purpose of design records. If orientation is missing, flag the gap and
+use `skeleton-init` only when adoption is in scope. For an intended legacy migration, carry
+durable content forward and retire the superseded copy.
 
-- Project purpose or non-goals.
-- Runtime, platform, or release boundaries.
-- Source-of-truth files or artifact categories.
-- Stable domain assumptions.
-- Durable semantic ownership, subsystem entries, or navigation expectations.
-- Review priorities or red lines.
+## Useful Changes
 
-Skip routine refactors, renamed helpers, internal implementation movement, and test churn when the
-stable owner and navigation path did not change.
-If only current implementation details changed, leave skeletons unchanged.
+Ground changes in the relevant authoritative files and mark uncertainty. A corrected route or
+a shorter description of a responsibility often suffices. A nested skeleton earns its place
+when existing entries leave a large subsystem hard to navigate.
 
-1. Migrate legacy `DEV_SKELETON.md` only when modernization is in scope, removing the superseded
-   copy rather than maintaining both indefinitely.
-2. Inspect the source-of-truth files relevant to the claimed change.
-3. Remove stale detail in the affected guidance before adding new detail.
-4. When a stable owner or route changes, update its map entry or add one concise route. Keep current
-   feature status, execution flows, and version constants in their maintained source.
-5. Add a nested `SKELETON.md` only when a large subsystem cannot be navigated locally in one or two hops.
-6. Keep the result compact; omit or merge sections without distinct project information.
-7. Mark uncertainty instead of hard-coding guesses.
-
-## Finish Check
-
-Read the result as a whole: it should route to source without accumulating an implementation history.
+Trim stale guidance within scope. Current mechanics, feature status, and version constants
+belong in maintained source. The map should stay useful across routine refactors.

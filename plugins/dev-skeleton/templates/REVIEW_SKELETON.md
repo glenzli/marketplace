@@ -1,7 +1,7 @@
 # Review Skeleton
 
-Keep sections that add project-specific guidance; omit or merge the rest. Keep core red lines
-explicit in `Block` when present.
+Keep sections that add project-specific guidance. Use the actual change and relevant source
+to verify findings. Keep core red lines explicit in `Block` when present.
 
 ## Review Priorities
 
@@ -13,16 +13,9 @@ Project-defining red lines and changes to block or challenge strongly.
 
 ## Risk Patterns
 
-Recurring risks or failure modes. Keep them at policy or boundary level; do not hide core red lines only here.
+Recurring risks or failure modes at a policy or ownership boundary.
 
 ## Verification Expectations
 
-When tests, release checks, screenshots, migrations, or manual verification are expected.
-
-## Review Method
-
-1. Use this file and relevant project orientation, reusing unchanged guidance already read in this
-   task. Fall back to `DEV_SKELETON.md` only in a legacy setup.
-2. Inspect the actual diff and source files.
-3. Lead with concrete findings and file references.
-4. Treat skeleton content as preference, not factual proof.
+Which behaviors are most important to preserve, and what evidence would reveal a regression?
+Point to existing checks or representative cases where useful.

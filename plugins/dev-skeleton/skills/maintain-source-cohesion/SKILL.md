@@ -1,13 +1,12 @@
 ---
 name: maintain-source-cohesion
-description: Judge semantic ownership when adding an independent responsibility, separating mixed responsibilities, or moving production code or tests across ownership boundaries. Skip routine edits that leave those boundaries intact.
+description: Assess ownership when adding, sharing, or splitting responsibilities, moving code or tests across boundaries, or revisiting recurring fixes and exceptions. Also use for substantial changes that put established behavior at risk, even within one owner. Skip routine low-risk edits.
 ---
 
 # Maintain Source Cohesion
 
-Optimize for clear ownership and task-local context. A semantic owner is the module, component,
-type, or package responsible for a behavior's state, mutation authority, lifecycle, invariants,
-and failure policy.
+A semantic owner is the module, component, type, or package responsible for a behavior's state,
+mutation authority, lifecycle, invariants, and failure policy.
 
 ## Orient
 
@@ -18,46 +17,48 @@ facts in the relevant source.
 
 ## Judge the Boundary
 
-- Keep a large owner when it represents one cohesive domain, pipeline, ABI, or consistency boundary.
-  Size, churn, contention, and reading cost are investigation signals, not split criteria.
-- Reconsider ownership when independent lifecycles or failure policies share a hub, unrelated work
-  repeatedly changes the same owner, or a normal change requires understanding distant concerns.
-- Extend the current owner when behavior shares its state and invariants. Give an independent new
-  responsibility its own owner when its boundary is clear.
-- Extract the smallest complete responsibility that helps the requested change. If concurrency,
-  migration risk, or an unstable contract makes extraction unsafe, use narrow temporary wiring and
-  explain the deferred boundary only when it helps future work.
-- Keep atomic updates across models, caches, and projections with their consistency and rollback
-  owner, even when the data crosses several nouns or layers.
+- A useful boundary keeps ordinary changes local. Direct wiring, branches, and some repetition are
+  reasonable when dependencies are explicit and the effects stay contained.
+- A cohesive domain, pipeline, or ABI can be large. Size, churn, and contention are clues. A routine
+  change that requires understanding unrelated concerns is stronger evidence of misplaced ownership.
+- Which callers should receive the same fix? Repeated fixes across call sites can reveal a shared
+  rule. One owner keeps the rule consistent. Share the wider flow when that simplifies changes too.
+- Accumulating caller-specific exceptions can expose independent policies, lifecycles, or failure
+  modes. A narrower shared operation or separate flows may fit better.
+- State that must change or roll back atomically belongs together, even across models, caches,
+  and projections.
 
-## Move a Complete Responsibility
+## When Responsibilities Move
 
-- Move state, helpers, lifecycle policy, public declarations, and focused tests together. Preserve
-  behavior during a structural move when practical before adding behavior through the new boundary.
-- Use a responsibility name and a concrete reason the owner could evolve independently. Avoid
-  fragments that always change together and wrappers that leave behavior in the old hub.
+- Favor the smallest complete responsibility that helps the task. Narrow temporary wiring can be safer
+  when concurrency, migration risk, or an unstable contract complicates extraction.
+- A new owner needs a clear responsibility and a reason to evolve independently. Wrappers that
+  leave decisions in the old owner rarely reduce coupling.
+- State, helpers, lifecycle policy, and focused tests usually follow the responsibility. Public
+  declarations may still belong at a compatibility boundary. Preserving behavior during a move
+  makes the effects of later changes easier to see.
 - Keep entries and facades focused on composition, compatibility, and shared lifecycle coordination.
   Let implementations consume direct dependencies instead of an umbrella or lexical prelude.
-- Inspect call sites before promoting shared validation, conversion, serialization, or policy;
-  establish one canonical owner rather than spreading duplicate implementations.
-- Remove obsolete implementations and navigation edges owned by the change. Update existing orientation
-  only when a stable responsibility or route changes; a short responsibility description is enough.
-  Add a nested skeleton only when existing source entries cannot make a large subsystem navigable.
+- Remove obsolete implementations and navigation links within scope. Refresh orientation only
+  when a stable responsibility or route changes. A nested skeleton can help when source entries
+  alone leave a large subsystem hard to navigate.
 
 ## Preserve the Affected Contracts
 
 - Preserve public APIs, reachable signature types, schemas, ABI, serialization, ordering, numeric
   behavior, and identity unless the task changes them.
-- Keep private-invariant tests with their owner and cross-owner tests at the real integration
-  boundary. Move test registration and prerequisites with the suite; keep fixtures narrow until reused.
-- Keep production internals private and test production logic directly rather than copying it.
-- Update build, packaging, binding, and registration graphs that consume a moved component.
-  Source, test, and packaged runtime reachability are distinct facts.
-- Run focused owner and affected cross-owner checks. Build the affected production and test targets
-  when dependency boundaries move; exercise a linked or packaged consumer when compilation alone
-  cannot prove reachability. Check compatibility fixtures for the properties the move could alter.
-- For a mechanical split with omission risk, compare named declarations, tests, or registrations;
-  equal totals alone do not prove preservation.
+- For risky changes, a few representative cases can provide a useful baseline. Comparisons work
+  best with the same inputs at real entry points under similar conditions. Let the cases evolve
+  as usage and failures reveal gaps or misleading examples.
+- Before-and-after results show what changed. The intended contract determines whether a difference
+  is a regression. A revised expectation needs a reason independent of the new output.
+- Private invariants are easiest to test with their owner. Integration claims depend on the actual
+  boundary between owners. Keep production internals private and exercise the production logic.
+- A move can break build, binding, packaging, or registration paths independently. Production and
+  test builds can expose different dependencies. Linking or loading the real consumer can reveal
+  omissions that compilation misses.
+- Where a split risks losing declarations, tests, or registrations, comparing their identities
+  can catch omissions even when totals match.
 
 ## Load Guidance for the Changed Boundary
 
@@ -72,7 +73,5 @@ facts in the relevant source.
 - [test-topology-and-migration.md](references/test-topology-and-migration.md): reorganizing mixed
   suites, test visibility, runner reachability, or a repository-defined topology migration.
 
-Read only the relevant references and apply their checks to risks introduced by the change.
-Technology presence alone is not a trigger. Keep exact layouts, commands, and broader validation
-gates in the repository that owns them. Report a keep/extract/defer decision only when it explains
-a non-obvious choice.
+Use only the notes relevant to the risk at hand. The project defines required checks, layouts,
+and commands. Explain a design choice when the tradeoff is likely to surprise the next maintainer.

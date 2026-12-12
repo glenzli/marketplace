@@ -1,16 +1,12 @@
 # Agent Instructions
 
-When first working in this repository:
+Use `SKELETON.md` for orientation, with `DEV_SKELETON.md` as a legacy fallback.
+Consult `REVIEW_SKELETON.md` for reviews and changes that put established behavior,
+compatibility, or project red lines at risk. Reuse relevant guidance while it remains current.
 
-1. Read `SKELETON.md`. If only `DEV_SKELETON.md` exists, treat it as the legacy equivalent.
-2. Read `REVIEW_SKELETON.md` for reviews or changes that could affect project red lines or compatibility
-   boundaries. Routine local edits do not require loading it by default.
-3. Treat skeleton files as orientation, not authority.
-4. Verify factual claims against source code, tests, config, release artifacts, or maintained docs.
+Verify implementation facts against source, tests, configuration, release artifacts, or maintained
+documentation. Keep orientation focused on durable decisions and routes to source. Avoid maintaining
+a second account of the implementation.
 
-Reuse orientation already read in this task unless the files change or the work enters a subsystem
-with its own guidance.
-
-Do not create long-lived implementation summaries without explicit justification.
-Keep code with one semantic owner together, and reconsider boundaries when responsibilities have
-independent lifecycles, policies, dependencies, or reasons to change. Do not split by file size alone.
+Keep related state and invariants together. Independent lifecycles, policies, or failure modes
+are stronger reasons to split code than file size.

@@ -18,40 +18,37 @@ or a repository-defined topology migration. Inline tests or a large suite alone 
 
 ## Preserve Real Reachability
 
-- Never make an integration test source-include, path-import, or independently compile a private
-  production implementation. Consume the real build/import boundary.
-- Treat production code reached only through tests as a product-reachability question. Register it
-  under a real owner, move a genuine prototype to an explicit incubation/test-support location, or
-  remove obsolete code.
-- Do not make a private implementation public solely for tests. Give a durable internal contract
-  narrow test visibility or keep its tests adjacent.
-- Keep ignored external-fixture tests compilable and state the exact prerequisite and invocation.
-  A permanently false compile condition is hidden dead code, not an ignored contract.
-- Remove obsolete assertions, disabled runners, commented registrations, and permanently false test
-  branches during the contract migration. Version control is the archive.
-- Audit lexical visibility when moving nested tests. Relocate the test or grant the narrowest
-  internal visibility; never widen the public API to preserve accidental access.
+- Integration evidence depends on the real build or import boundary. Compiling a private
+  implementation separately in a test can hide missing registration or different build flags.
+- Code reached only by tests may be test support, an experiment, or a missed production dependency.
+  Its intended use determines where it belongs.
+- Moving a nested test can change what it can access. Adjacent tests or narrow internal visibility
+  can preserve coverage without expanding the public API.
+- Tests that need external fixtures should remain buildable, with discoverable prerequisites and
+  a way to run them. Permanently disabled code can silently drift.
+- Retire assertions and registrations that the migration demonstrably supersedes. A disabled
+  test may still describe a supported contract with an unmet prerequisite.
 
 ## Keep Test Support Owned
 
-- Keep fixtures, builders, and harnesses with the narrowest test responsibility that consumes them.
-  Promote them only after several semantic owners genuinely reuse them.
+- Local fixtures keep setup easy to understand. Shared builders or harnesses help when callers
+  rely on the same setup and would otherwise have to keep it in sync.
 - Let fixtures construct inputs and record observable effects. Keep pass/fail conclusions in the
   consuming test instead of hiding assertions in shared mutable support.
 - Import production contracts and fixtures directly. Do not recreate an umbrella prelude through
   wildcard imports or a generic support module.
 - Test production-owned validators, parsers, normalizers, and policy directly through narrow
   internal visibility. Do not copy their implementation into test support.
-- Split a mixed test into an adjacent unit contract and a higher-level cross-owner contract when it
-  combines local invariants with orchestration, persistence, or aggregate behavior.
+- Separate local invariants from orchestration checks when they fail for independent reasons.
+  Keep a scenario intact when the interaction itself is the contract.
 
 ## Respect Repository-Owned Migration Policy
 
 - Introduce or enforce a cap, baseline, ratchet, or history requirement only when the repository
   explicitly owns that migration policy. Do not create enforcement tooling merely because legacy
   test debt exists.
-- When an active policy tracks legacy exceptions, identify exact items rather than granting a
-  reusable count allowance, and shrink the exception set as debt is removed.
+- Tracking the identities of legacy exceptions can reveal new violations even as the total
+  count falls. Follow the project's rules for retiring exceptions.
 - Validate against the review base or history required by the local contract. If that evidence is
   unavailable, report the gap instead of inventing a weaker comparison.
 - Keep migration policy, exceptions, commands, and checker implementation in the repository. Apply
@@ -59,16 +56,11 @@ or a repository-defined topology migration. Inline tests or a large suite alone 
 
 ## Split Suites Without Losing Contracts
 
-- Review a split when a suite spans independent responsibilities, repeatedly conflicts with
-  unrelated changes, obscures production entry points, or is larger than the implementation it
-  verifies. Treat size as a signal, not an automatic threshold.
-- Move focused tests with the production responsibility in the same change. Preserve only facade and
-  deliberate cross-owner contracts at the old boundary.
-- Inventory test functions and runner registrations before and after. Every test must have one owner
-  and remain reachable.
-- Migrate compile definitions, generated fixtures, dependencies, environment variables, platform
-  gates, labels, timeouts, and runner registration with each extracted executable or suite.
-- Inspect the generated test registry when build files can overwrite properties through repeated
-  assignment.
-- Compile both production and test configurations. Test-only imports can hide an invalid production
-  dependency, while production-only builds can miss the inverse test closure.
+- Focused tests usually follow the responsibility. Facade and cross-owner contracts may still
+  belong at the original boundary.
+- A suite can compile while tests silently disappear. Comparing runner registrations by name
+  helps when discovery or registration changes.
+- A moved suite still needs its compile definitions, generated fixtures, dependencies, environment,
+  platform gates, labels, and timeouts. The generated registry can reveal overwritten properties.
+- When imports or build settings diverge, production and test configurations can each hide
+  missing dependencies in the other.

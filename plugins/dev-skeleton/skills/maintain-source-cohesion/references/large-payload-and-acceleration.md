@@ -18,16 +18,14 @@ execution paths, or preview geometry for large payloads.
 - Keep visibility, readiness, and residency distinct. Something may be visible but backed by stale
   data, ready but not admitted to memory, or resident but no longer current.
 
-## Prepare Execution Once
+## Keep Execution Decisions Consistent
 
-- When planning and execution depend on the same parameters, prepare one opaque plan containing
-  normalized inputs, chosen path, resource requirements, and provenance.
-- Make query, cache lookup, scheduling, and execution consume that same plan. Re-deriving decisions
-  independently creates capability and cache-key drift.
+- Query, cache lookup, scheduling, and execution need to agree on normalized inputs, chosen path,
+  resource requirements, and provenance. A shared plan can help when independent decisions drift.
 - Keep fallback selection and accelerated execution behind one semantic contract. Record which path
   produced an output so failures and performance regressions remain diagnosable.
-- Keep portable fallback algorithms outside optional third-party adapters, and validate both
-  dependency-present and dependency-absent builds.
+- Portable fallback behavior should remain available without the optional adapter. Changes to
+  that dependency boundary can warrant checking builds with and without it.
 - Cache compiled or prepared resources by their complete semantic identity, not a convenient subset
   of visible parameters.
 
@@ -46,8 +44,8 @@ Apply this section only when a payload derives from authored continuous geometry
 
 ## Measure The Final Consumer
 
-When the change could affect resource use or performance, measure the affected path through its
-final consumer. Reuse existing measurements and diagnostics where their inputs remain valid.
+Performance claims need evidence at the level users experience. Existing measurements may suffice
+when their inputs and execution path still apply.
 
 - Select metrics for the risk: copies and peak memory for ownership changes; first-use and warm
   latency for execution changes; cancellation delay and stale results for scheduling changes.
@@ -57,11 +55,11 @@ final consumer. Reuse existing measurements and diagnostics where their inputs r
 
 ## Validate Parity And Pressure
 
-- Exercise portable checks for changed coordinate math, plan identity, admission, eviction,
-  cancellation, or fallback behavior.
-- When accelerated algorithms or execution paths change, compare representative outputs on real
-  hardware with an accepted reference and domain-appropriate tolerances. Include the edge cases the
-  change could affect, such as tile borders or odd dimensions.
-- When lifetime, admission, or invalidation changes, exercise relevant pressure, supersession,
-  scale-change, or resource-loss cases. Check stale-work rejection and memory recovery.
+- Portable checks can cover coordinate math, plan identity, admission, eviction, cancellation,
+  and fallback behavior.
+- Hardware parity needs representative outputs from the actual accelerated path and an accepted
+  reference with domain-appropriate tolerances. Tile borders or odd dimensions can expose errors
+  that ordinary inputs miss.
+- Pressure, supersession, scale changes, or resource loss can reveal stale work and failed memory
+  recovery after changes to lifetime, admission, or invalidation.
 - Broader hardware and performance matrices belong to the repository's validation policy.

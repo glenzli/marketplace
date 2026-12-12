@@ -7,8 +7,8 @@ or recovery.
 
 - Distinguish execution, candidate production, acceptance, byte publication, and receipt recording.
   Keep the authority to advance durable state and the actual commit point with their owner.
-- Make UI, CLI, and tool adapters share the owning use case. Keep final identity, expected version,
-  source, and permission checks at the write boundary; earlier validation can become stale.
+- Entry points for the same mutation need consistent rules. Keep final identity, expected version,
+  source, and permission checks at the write boundary because earlier validation can become stale.
 - Share policy and pure validators where useful, while retaining revalidation at independent trust
   or consistency boundaries. Similar checks there do not automatically imply duplicate ownership.
 

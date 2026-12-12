@@ -6,7 +6,7 @@ Source-first skills:
   bundle-level templates.
 - `skeleton-refresh`: update durable orientation only.
 - `skeleton-audit`: find bloat, stale claims, and source-first violations.
-- `maintain-source-cohesion`: apply architectural judgment to semantic ownership and task-local navigation.
+- `maintain-source-cohesion`: assess ownership, coupling, and risks to established behavior.
 - `review-skeleton`: review source and diffs with project preferences.
 
 They supplement model judgment and do not replace source reading. New projects use `SKELETON.md`;

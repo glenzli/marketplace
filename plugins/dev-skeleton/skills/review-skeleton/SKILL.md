@@ -1,35 +1,28 @@
 ---
 name: review-skeleton
-description: Perform source-first code, design, or documentation review using REVIEW_SKELETON.md priorities and SKELETON.md orientation. Use for review, CR, PR review, design review, or change assessment in a repository that uses dev-skeleton. Fall back to legacy DEV_SKELETON.md only when SKELETON.md is absent.
+description: Use for code review (CR), PR review, design or documentation review, and change assessment in repositories using dev-skeleton. Ground findings in source and use REVIEW_SKELETON.md for project priorities.
 ---
 
 # Review Skeleton
 
-Use skeletons to bias review, not to prove facts.
+Use `REVIEW_SKELETON.md` for priorities and red lines in `Block`, or follow the project's equivalent
+guidance. Consult `SKELETON.md` or its legacy fallback `DEV_SKELETON.md` when purpose or ownership
+matters. Reuse relevant guidance while it remains current.
 
-## Do
-
-1. Read `REVIEW_SKELETON.md`.
-2. Read `SKELETON.md` if the review depends on project purpose, ownership, or constraints. Use
-   `DEV_SKELETON.md` only as a legacy fallback.
-3. Inspect the actual diff, source files, config, tests, and release artifacts needed for the review.
-4. Lead with findings ordered by severity.
-5. Cite concrete files and lines when possible.
-6. Separate skeleton-preference concerns from source-grounded correctness issues.
-
-Reuse files already read in this task unless they changed or the review enters a new subsystem.
+Ground findings in the material under review, including the actual diff when available.
+Verify implementation claims against relevant source, config, tests, or release artifacts.
+If guidance conflicts with implementation facts, trust the source and flag the drift.
 
 ## Focus
 
-- Purpose fit.
-- Project-defining red lines from `Block`.
-- Source-of-truth violations.
-- Release, runtime, or compatibility boundaries.
-- Semantic ownership and false modularity when a change grows or moves a responsibility.
-- Over-engineering and scope creep.
-- Stale documentation or skeleton risk.
-- Missing verification for risky changes.
+- Purpose, scope, and risks to runtime, compatibility, or release contracts.
+- Concrete costs of misplaced ownership or needless layers, such as a rule drifting across
+  implementations or a shared abstraction forcing unrelated callers to change together.
+- Evidence proportionate to risk. Do representative cases reveal unintended changes?
+  What supports a change to expected results?
+- Conflicting sources of truth or stale guidance.
 
-## Guardrail
+## Findings
 
-If skeletons conflict with source, trust source for facts and report skeleton drift.
+Prioritize concrete findings by severity, citing files and lines where useful. Distinguish
+correctness issues from design preferences and identify material gaps in verification.

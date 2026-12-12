@@ -8,12 +8,12 @@ language ownership, generated bindings, or build registration.
 - Keep a centralized declarative ABI, wire schema, or ordered variant registry together when its
   namespace, field order, membership, generated header, or type identity is the auditable contract.
   Extract behavior-rich conversion and lifecycle policy behind it instead of fragmenting declarations.
-- Treat PIMPL, opaque storage, a namespace, or one facade class as encapsulation, not proof of
-  cohesion. Inventory protocol families, lifecycles, and consumer fan-out.
+- PIMPL, opaque storage, or a single facade can hide independent protocol families, lifecycles,
+  and groups of consumers. Their reasons to change reveal the actual boundaries.
 - When splitting an interleaved public hub, account for its types, functions, overloads, aliases,
   constants, and forward declarations so none lose their intended owner or visibility.
-- Audit every type in public signatures after a move. Requests, results, errors, callbacks, and
-  aliases must remain nameable through the intended public surface.
+- Types in affected public signatures, including requests, results, errors, callbacks, and aliases,
+  must remain nameable through the intended public surface.
 - Use declarations without definitions only where the language safely permits incomplete types.
   Require complete owners for by-value state, variants, optionals, and inline behavior.
 - Keep a complete sum type with the family it closes over when ordering or membership affects
@@ -27,12 +27,11 @@ language ownership, generated bindings, or build registration.
   same semantic owner.
 - Expose the smallest responsibility-named internal contract between translation units. Do not
   recreate a hub as `internal`, `common`, or `helpers`.
-- Re-audit linkage when file-local or anonymous-namespace helpers become cross-unit operations.
-  Qualify exported names and keep implementation mechanics private.
-- Re-audit relative visibility after adding a module or namespace level. Package-private,
-  `protected`, friendship, and parent-relative visibility describe positions in the old tree.
-- Require every new production unit to compile from direct includes or imports without declaration
-  order, textual include tricks, umbrella preludes, or transitive dependencies.
+- Moving a file-local or anonymous-namespace helper across units can change linkage or expose
+  private names. A new module or namespace level can also change package-private, `protected`,
+  friend, or parent-relative access.
+- Direct includes and imports expose dependencies that an incidental include order, umbrella
+  prelude, or transitive import can hide.
 - Keep compatibility or umbrella headers as stable public indexes when needed, but make production
   implementations consume narrow responsibility-named headers.
 - Treat an embedded shader, SQL program, generated-language block, or other independently evolving
@@ -40,8 +39,9 @@ language ownership, generated bindings, or build registration.
 
 ## Own Bridge Contracts
 
-- Give a large bidirectional bridge mapping one projection owner before splitting workflows around
-  it. Cover nested identities, bounded collections, optional fields, geometry, and history metadata.
+- A shared projection can keep both directions of a bridge consistent when surrounding workflows
+  diverge. Nested identities, bounded collections, optional fields, geometry, and history metadata
+  are easy to lose in translation.
 - Give cross-language values explicit presence and units. Do not let default values hide fields that
   one route forgot to populate.
 - Keep structural boundary validation separate from route-dependent capability negotiation. The
@@ -49,19 +49,14 @@ language ownership, generated bindings, or build registration.
 
 ## Validate Affected Build and Consumer Contracts
 
-- Update every explicit source list, generated-binding dependency, rerun manifest, IDE project,
-  packaging target, and registration table that consumes the moved unit.
-- When changing source registration, check that compilation and dependency tracking cover the same
-  units in each affected graph. Reuse maintained manifest checks; do not introduce enforcement
-  tooling solely for a structural move.
-- Link through affected graphs when object inclusion or linkage changes. Use a clean build when
-  stale objects could mask the change and incremental evidence cannot rule that out.
-- Link at least one real consumer after adding a native unit behind a language bridge. Type checking
-  and compile-only validation cannot expose an omitted object file.
-- When DTO or codec mappings change, exercise a production-linked contract check at the mapping layer.
-  Lower-level tests do not prove optionality, units, enum values, identities, and every field survive
-  the host projection.
-- For serialization, hashing, content addressing, or identity moves, compare canonical bytes and
-  stable digest fixtures, not only behavioral equivalence.
-- For public-hub splits with omission risk, compare declaration or symbol multisets before and after.
-  Distinguish definitions from intentional forward declarations.
+- Compilation and dependency tracking need to cover the same units. Explicit source lists,
+  generated-binding dependencies, rerun manifests, IDE projects, packaging targets, and
+  registration tables can drift independently. Reuse maintained checks where available.
+- A missing object behind a language bridge can survive type checking and compilation. Linking
+  a real consumer exposes the omission. A clean build helps when stale objects could mask it.
+- A production-linked mapping check can reveal dropped fields or changes in optionality, units,
+  enum values, and identities that lower-level codec tests miss.
+- Where canonical bytes or digests define identity, fixtures can reveal compatibility breaks
+  that a behavioral check misses.
+- Comparing declarations or symbols across a split can expose omissions. Definitions and
+  intentional forward declarations carry different obligations.

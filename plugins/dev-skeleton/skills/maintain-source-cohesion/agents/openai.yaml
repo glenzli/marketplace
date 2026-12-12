@@ -1,7 +1,7 @@
 interface:
   display_name: "Maintain Source Cohesion"
   short_description: "Preserve semantic ownership as code and tests evolve"
-  default_prompt: "Use $maintain-source-cohesion to keep this change within a clear semantic owner."
+  default_prompt: "Use $maintain-source-cohesion to assess what should change together and which behavior callers rely on."
 
 policy:
   allow_implicit_invocation: true

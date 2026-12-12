@@ -25,15 +25,14 @@ localization, or packaged UI ownership.
 - Keep asynchronous collection projection with its snapshot, query identity, stale-result rejection,
   and invalidation policy. Move selection, request scheduling, and terminal cleanup with the projection
   when it owns them.
-- For batch mutations, keep input normalization, stable deduplication, backend request construction,
-  partial-success projection, diagnostics, and downstream invalidation in one owner.
+- Batch mutations need consistent item identities from normalization and deduplication through
+  the backend request, partial-success reporting, and downstream invalidation.
 - When queries populate incompatible subsets of one value type, use responsibility-specific
   summary/detail contracts or explicit presence. Do not overload zero or empty values to mean both
   "not requested" and valid domain data.
-- When several publishers share a visible status property, keep arbitration at the facade. Children
-  own semantic messages and lifecycle events; the facade owns which message is currently visible.
-- On locale changes, retranslate the currently selected message. Do not replay every child's cached
-  status and let callback order become priority policy.
+- A shared status display needs a clear priority policy. On locale changes, retranslating the
+  selected message preserves that policy. Replaying cached messages can let callback order
+  decide which one wins.
 - Retranslate product-supplied display names, but preserve user-authored text byte-for-byte.
 
 ## Extract UI Components Completely
@@ -49,8 +48,8 @@ localization, or packaged UI ownership.
 - Treat readiness at pointer admission as permission to start, not a recurring condition that can
   silently revoke an active capture. Finish or explicitly cancel the admitted lifecycle when an
   asynchronous dependency changes.
-- Share display-only rendering when several views duplicate one drawing algorithm. Keep selection
-  and gesture lifecycles in responsibility-named owners around it.
+- Views that share a drawing rule can reuse the renderer while retaining independent selection
+  and gesture lifecycles.
 - For complex visualizations, separate defensive semantic projection, rendering algorithms, and
   presentation controls when they evolve independently. Make renderer and shell consume the same
   validated projection.
@@ -59,18 +58,17 @@ localization, or packaged UI ownership.
 
 ## Validate Runtime Ownership
 
-Select checks for the contracts the change could alter; broader coverage follows repository policy.
+The relevant evidence depends on the failure the change could introduce.
 
-- When component registration, resources, or imports change, load through the packaged namespace.
-- When interaction wiring moves, exercise a representative real interaction. Direct controller calls
-  do not prove pointer, focus, accessibility, signal, or control wiring.
-- When translation context or locale-change handling moves, switch language on the same live object
-  tree and back, covering the affected contexts. Run the full language matrix when required locally.
-- Inspect diagnostics from these checks, including successful runs, for relevant binding, resource,
-  provider, or lifecycle warnings.
+- Loading a packaged component can expose missing registration, resources, or imports.
+- A representative interaction exercises pointer, focus, accessibility, signal, or control wiring
+  that direct controller calls bypass.
+- Switching languages on the same live object tree and back can expose stale translations.
+  The project determines the scope of language coverage.
+- A successful run can still emit relevant binding, resource, provider, or lifecycle warnings.
 - Reject stale presentation callbacks with a complete resource or request identity. A visible
   generation counter alone is insufficient when storage, scale, color state, or backing resource
   can change independently.
-- Verify representative geometry visually when clipping, overlap, spacing, or gestures are material.
-- When shared operation admission changes, test a foreground action while a background operation
-  owns the slot and observe the foreground action's durable terminal effect.
+- Visual checks can reveal clipping, overlap, or spacing errors in representative layouts.
+- A foreground action competing for a busy background slot can appear to succeed while losing
+  the user's intent. The final observable effect is what matters.

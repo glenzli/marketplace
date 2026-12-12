@@ -5,51 +5,28 @@ description: Initialize SKELETON.md, REVIEW_SKELETON.md, and AGENTS.md for a rep
 
 # Skeleton Init
 
-Create three compact orientation files, not a knowledge base or workflow system.
+Give a new maintainer enough context to find the right source and understand the project's
+durable constraints.
 
-## Boundary
+## Scope
 
-- If `SKELETON.md` already exists, use `skeleton-refresh` unless the user explicitly requests a full
-  reinitialization.
-- If only `DEV_SKELETON.md` exists, use `skeleton-refresh` to migrate its durable content.
-- Preserve an existing `REVIEW_SKELETON.md` or `AGENTS.md` unless replacing it is explicitly in scope.
+For first adoption, create the missing files using their respective bundle templates.
 
-## Use Maintained Templates
+- [SKELETON.md](../../templates/SKELETON.md) for purpose, boundaries, sources of fact, and navigation.
+- [REVIEW_SKELETON.md](../../templates/REVIEW_SKELETON.md) for priorities, red lines, and verification.
+- [AGENTS.md](../../templates/AGENTS.md) for project instructions and where to verify facts.
 
-Read the maintained [SKELETON.md template](../../templates/SKELETON.md),
-[REVIEW_SKELETON.md template](../../templates/REVIEW_SKELETON.md), and
-[AGENTS.md template](../../templates/AGENTS.md) before writing. Treat them as adaptable output
-assets, not project facts. If these bundle-level templates are unavailable, report an incomplete
-dev-skeleton distribution instead of synthesizing a competing template contract.
+Preserve existing files unless replacement is explicitly in scope. Use `skeleton-refresh` for
+existing orientation or migration from `DEV_SKELETON.md`. Report a missing required template as
+an incomplete bundle. Avoid inventing a replacement.
 
-Omit or merge sections without distinct project information. Do not invent principles or fill
-headings for completeness; templates suggest content, not a required document shape.
+## What Belongs
 
-## Do
+Adapt the templates to the repository. Ground durable choices and invariants in relevant source,
+configuration, tests, or maintained documentation. Mark uncertainty. Omit sections that add no
+project-specific information.
 
-1. Inspect the authoritative files needed to establish the project's boundaries and stable entries.
-   Follow relevant source, configuration, tests, or maintained documentation; do not survey every
-   artifact category by default.
-2. Capture durable orientation: purpose and boundaries, source authority, architectural priors,
-   invariants, review priorities, and core red lines.
-3. Add a bounded semantic map when it materially shortens navigation. Map stable concerns to entry
-   points and ownership boundaries. A one-sentence stable responsibility description is useful;
-   do not inventory the tree or describe how each module currently works.
-4. Create the missing canonical files:
-   - `SKELETON.md`
-   - `REVIEW_SKELETON.md`
-   - `AGENTS.md`
-5. Keep README independent. It may be a useful source, but it is not required to own internal navigation.
-6. Mark uncertainty instead of inventing intent.
-
-## Never Include
-
-- Per-function, class, API, or module implementation summaries.
-- Architecture mirrors, call graphs, generated or exhaustive source indexes, or test inventories.
-- Function-level entry hints.
-- Behavior that should be read from current source.
-
-## Finish Check
-
-Every durable claim must be grounded in an authoritative file or marked as uncertain.
-Routine implementation changes should not require skeleton updates.
+A compact map helps when it shortens the route from a concern to a stable entry and its owner.
+Keep README focused on its audience. Leave current behavior and function-level details in source.
+Exclude call graphs, generated indexes, and module or test inventories. The guidance should
+survive routine edits.
