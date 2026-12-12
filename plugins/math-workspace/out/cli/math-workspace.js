@@ -3,8 +3,8 @@
 const fs$b = require("node:fs/promises");
 const path$2 = require("node:path");
 const crypto$1 = require("node:crypto");
-const publication = require("./index-DFbaFbVH.js");
-const documentHistorySources = require("./document-history-sources-BM2xhIys.js");
+const publication = require("./index-Bj19w5mr.js");
+const documentHistorySources = require("./document-history-sources-BK5_VrMn.js");
 const oetConverter = require("./oet-converter-BK6U8GSY.js");
 const process$1 = require("node:process");
 function _interopNamespaceDefault(e) {
@@ -4729,6 +4729,11 @@ async function readingDirectoryFilter(root, directory2) {
   }
   return (name, isDirectory) => !ignored([directory2, name].filter(Boolean).join("/") + (isDirectory ? "/" : ""));
 }
+const readingMarkdownExtensions = [".md", ".markdown", ".mdown", ".mkd"];
+function isReadingMarkdownPath(path2) {
+  const name = path2.split(/[\\/]/).at(-1).toLowerCase();
+  return readingMarkdownExtensions.some((extension) => name.length > extension.length && name.endsWith(extension));
+}
 const nodeFs$a = require("node:fs");
 const MAX_DOCUMENT_BYTES = 8 * 1024 * 1024;
 class PlainReaderSource {
@@ -4748,7 +4753,7 @@ class PlainReaderSource {
   async start() {
     if (this.initialPagePath) await this.loadPage(this.initialPagePath);
     else {
-      for (const candidate of ["README.md", "readme.md", "index.md"]) {
+      for (const candidate of readingMarkdownExtensions.flatMap((extension) => ["README", "readme", "index"].map((name) => name + extension))) {
         try {
           await this.loadPage(candidate);
           break;
@@ -4790,7 +4795,7 @@ class PlainReaderSource {
   }
   async loadPage(filePath) {
     if (this.closed) throw new Error("The Reader is closed.");
-    if (path__namespace.extname(filePath).toLowerCase() !== ".md") throw new Error("Reading mode opens Markdown files.");
+    if (!isReadingMarkdownPath(filePath)) throw new Error("Reading mode opens Markdown files.");
     const absolute = await this.safePath(filePath);
     if ((await fs__namespace.stat(absolute)).size > MAX_DOCUMENT_BYTES) throw new Error("The Markdown file exceeds the 8 MiB reading limit.");
     const content = await fs__namespace.readFile(absolute, "utf8");
@@ -4801,8 +4806,9 @@ class PlainReaderSource {
     const frontMatter = readMarkdownFrontMatter(content);
     let title2 = frontMatter?.title;
     if (!title2) {
-      const heading = content.slice(frontMatter?.endOffset).replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$/gm, "").split(/\r?\n/).find((line) => /^ {0,3}#\s+/.test(line));
-      title2 = heading?.replace(/^ {0,3}#\s+/, "").trim() || path__namespace.posix.basename(filePath, ".md");
+      const lines2 = content.slice(frontMatter?.endOffset).replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$/gm, "").replace(/<!--[\s\S]*?-->/g, "").split(/\r?\n/);
+      const heading = lines2.find((line, index) => /^ {0,3}#\s+/.test(line) || /^ {0,3}\S/.test(line) && /^ {0,3}=+\s*$/.test(lines2[index + 1] || ""));
+      title2 = heading?.replace(/^ {0,3}#\s+|\s+#+\s*$/g, "").trim() || path__namespace.posix.parse(filePath).name;
     }
     const page = { filePath, title: title2, kind: "reading", documentMode: "reading", displayHeading: title2, frontMatter };
     const pages = [...this.snapshot.state.pages.filter((item2) => item2.filePath !== filePath), page];
@@ -4829,7 +4835,7 @@ class PlainReaderSource {
     const folder = await this.safePath(relative, true), entries = await fs__namespace.readdir(folder, { withFileTypes: true });
     relative = path__namespace.relative(this.rootPath, folder).split(path__namespace.sep).join("/");
     const included = await readingDirectoryFilter(this.rootPath, relative);
-    const visible = entries.filter((item2) => !item2.name.startsWith(".") && item2.name !== "node_modules" && item2.name !== "out" && item2.name !== "dist" && (item2.isDirectory() || item2.isFile() && item2.name.toLowerCase().endsWith(".md")) && included(item2.name, item2.isDirectory()));
+    const visible = entries.filter((item2) => !item2.name.startsWith(".") && item2.name !== "node_modules" && item2.name !== "out" && item2.name !== "dist" && (item2.isDirectory() || item2.isFile() && isReadingMarkdownPath(item2.name)) && included(item2.name, item2.isDirectory()));
     if (visible.length > 500) throw new Error("This folder has more than 500 reading entries. Choose a smaller folder.");
     return { directory: relative, entries: visible.sort((a, b) => Number(b.isDirectory()) - Number(a.isDirectory()) || a.name.localeCompare(b.name)).map((item2) => ({
       path: [relative, item2.name].filter(Boolean).join("/"),
@@ -4877,15 +4883,15 @@ async function findReadingRepositoryRoot(directory2) {
 }
 async function resolveReaderTarget(input, readingOnly = false, pagePath) {
   const selected = await fs__namespace.realpath(path__namespace.resolve(input)), stat = await fs__namespace.stat(selected);
-  if (!stat.isDirectory() && (!stat.isFile() || path__namespace.extname(selected).toLowerCase() !== ".md")) throw new Error("Choose a Markdown file or a local folder.");
+  if (!stat.isDirectory() && (!stat.isFile() || !isReadingMarkdownPath(selected))) throw new Error("Choose a Markdown file or a local folder.");
   const configured = await findMathWorkspaceRoot(selected);
   const rootPath = configured || (stat.isDirectory() ? selected : await findReadingRepositoryRoot(path__namespace.dirname(selected)) || path__namespace.dirname(selected));
   if (pagePath) {
     const message = "Choose a Markdown page inside the selected folder.";
-    if (path__namespace.isAbsolute(pagePath) || pagePath.includes("\\") || path__namespace.extname(pagePath).toLowerCase() !== ".md") throw new Error(message);
+    if (path__namespace.isAbsolute(pagePath) || pagePath.includes("\\") || !isReadingMarkdownPath(pagePath)) throw new Error(message);
     const page = await fs__namespace.realpath(path__namespace.resolve(rootPath, pagePath));
     const relative = path__namespace.relative(rootPath, page);
-    if (!relative || relative === ".." || relative.startsWith(".." + path__namespace.sep) || path__namespace.isAbsolute(relative) || path__namespace.extname(page).toLowerCase() !== ".md" || !(await fs__namespace.stat(page)).isFile()) throw new Error(message);
+    if (!relative || relative === ".." || relative.startsWith(".." + path__namespace.sep) || path__namespace.isAbsolute(relative) || !isReadingMarkdownPath(page) || !(await fs__namespace.stat(page)).isFile()) throw new Error(message);
     pagePath = relative.split(path__namespace.sep).join("/");
   } else if (!stat.isDirectory()) {
     pagePath = path__namespace.relative(rootPath, selected).split(path__namespace.sep).join("/");
@@ -4895,7 +4901,7 @@ async function resolveReaderTarget(input, readingOnly = false, pagePath) {
     try {
       const config2 = JSON.parse(await fs__namespace.readFile(path__namespace.join(configured, ".math-workspace/config.json"), "utf8"));
       if (!config2 || typeof config2 !== "object" || Array.isArray(config2)) throw new Error("Configuration must be a JSON object.");
-      if (pagePath && !publication.isWorkspacePagePath(pagePath, config2)) target.mode = "reading";
+      if (pagePath && (path__namespace.extname(pagePath).toLowerCase() !== ".md" || !publication.isWorkspacePagePath(pagePath, config2))) target.mode = "reading";
     } catch (error) {
       target.configurationError = error instanceof Error ? error.message : String(error);
     }
@@ -9255,6 +9261,8 @@ const READER_CONTENT_SECURITY_POLICY = [
   "frame-ancestors 'self'"
 ].join("; ");
 const MIME_TYPES = {
+  ".avif": "image/avif",
+  ".bmp": "image/bmp",
   ".css": "text/css; charset=utf-8",
   ".gif": "image/gif",
   ".html": "text/html; charset=utf-8",
@@ -9270,6 +9278,7 @@ const MIME_TYPES = {
   ".woff": "font/woff",
   ".woff2": "font/woff2"
 };
+const IMAGE_EXTENSIONS = /* @__PURE__ */ new Set([".avif", ".bmp", ".gif", ".ico", ".jpeg", ".jpg", ".png", ".svg", ".webp"]);
 function pathExists$1(filePath) {
   return fs__namespace.access(filePath).then(() => true, () => false);
 }
@@ -9557,7 +9566,7 @@ async function sendWorkspaceAsset(response, workspace, requestedPath) {
     return;
   }
   const extension = path__namespace.extname(absolutePath).toLowerCase();
-  if (![".gif", ".jpeg", ".jpg", ".png", ".svg", ".webp"].includes(extension)) {
+  if (!IMAGE_EXTENSIONS.has(extension)) {
     sendText(response, 403, "Only local image assets are available to Math Workspace.");
     return;
   }
@@ -9897,7 +9906,7 @@ data: ${JSON.stringify({
         }
         if (url2.pathname === "/api/asset") {
           const filePath = url2.searchParams.get("path") || "";
-          if (![".gif", ".jpeg", ".jpg", ".png", ".svg", ".webp"].includes(path__namespace.extname(filePath).toLowerCase())) {
+          if (!IMAGE_EXTENSIONS.has(path__namespace.extname(filePath).toLowerCase())) {
             sendText(response, 403, "Only local images are available.");
             return;
           }
@@ -31137,6 +31146,7 @@ class ReaderAppGateway {
     await Promise.allSettled([...this.retiring]);
   }
 }
+const { gzipSync } = require("node:zlib");
 async function readerAppHtml() {
   const root = path__namespace.resolve(__dirname, "../reader");
   let html = await fs__namespace.readFile(path__namespace.join(root, "index.html"), "utf8");
@@ -31145,14 +31155,21 @@ async function readerAppHtml() {
   const script = html.match(/<script[^>]+src="([^"]+\.js)"[^>]*><\/script>/);
   if (!stylesheet || !script) throw new Error("Build the Math Workspace Reader before opening the plugin.");
   let css = await fs__namespace.readFile(path__namespace.join(root, stylesheet[1]), "utf8");
-  css = css.replace(/src:(url\([^)]+\)\s*format\(["']?woff2["']?\))(?:,\s*url\([^)]+\)\s*format\([^)]+\))+/g, "src:$1");
+  css = css.replace(/src:(url\([^)]+\))\s*format\(["']?woff2["']?\)(?:,\s*url\([^)]+\)\s*format\([^)]+\))*/g, "src:$1");
   const fonts = [...new Set([...css.matchAll(/url\(([^)]+\.woff2)\)/g)].map((match) => match[1]))];
   for (const font of fonts) {
     const bytes = await fs__namespace.readFile(path__namespace.join(root, "assets", font.replace(/^["']|["']$/g, "")));
     css = css.split("url(" + font + ")").join("url(data:font/woff2;base64," + bytes.toString("base64") + ")");
   }
   const javascript = await fs__namespace.readFile(path__namespace.join(root, script[1]), "utf8");
-  return html.replace(stylesheet[0], () => "<style>" + css.replace(/<\/style/gi, "<\\/style") + "</style>").replace(script[0], () => '<script type="module">' + javascript.replace(/<\/script/gi, "<\\/script") + "<\/script>");
+  const stylesheetData = gzipSync(css).toString("base64");
+  const stylesheetLoader = `{
+        const bytes = Uint8Array.from(atob("${stylesheetData}"), value => value.charCodeAt(0));
+        const decoded = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+        document.getElementById("reader-embedded-style").textContent = await new Response(decoded).text();
+    }
+`;
+  return html.replace(stylesheet[0], '<style id="reader-embedded-style"></style>').replace(script[0], () => '<script type="module">' + stylesheetLoader + javascript.replace(/<\/script/gi, "<\\/script") + "<\/script>");
 }
 const { spawn: spawn$1 } = require("node:child_process");
 const fs$2 = require("node:fs/promises");
@@ -31297,7 +31314,7 @@ function registerReaderApp(server, defaultRoot) {
       text: await readerAppHtml(),
       _meta: {
         ui: {
-          csp: { frameDomains: ["blob:"], connectDomains: [], resourceDomains: ["data:", "blob:", "https://raw.githubusercontent.com"] },
+          csp: { frameDomains: ["blob:"], connectDomains: [], resourceDomains: ["data:", "blob:", "https://raw.githubusercontent.com", "https://img.shields.io"] },
           prefersBorder: false
         },
         "openai/ui": { availableDisplayModes: ["inline", "fullscreen"], preferredDisplayMode: "fullscreen" },
@@ -31323,13 +31340,13 @@ function registerReaderApp(server, defaultRoot) {
     description: "Read the explicitly selected local Markdown file in the native side panel.",
     inputSchema: { file: objectType({ name: stringType().max(4096), resourceUri: stringType().max(8192) }) },
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
-    _meta: { ui: { resourceUri: RESOURCE_URI }, "openai/ui": { entrypoints: [{ type: "file", extensions: [".md"] }] } }
+    _meta: { ui: { resourceUri: RESOURCE_URI }, "openai/ui": { entrypoints: [{ type: "file", extensions: readingMarkdownExtensions }] } }
   }, async (_input, extra) => {
     const request = gateway.issueOpenRequest();
     try {
       const context = extra._meta?.["openai/resource"];
       const selected = context && typeof context === "object" && !Array.isArray(context) ? context.path : void 0;
-      if (typeof selected !== "string" || !path__namespace.isAbsolute(selected) || path__namespace.extname(selected).toLowerCase() !== ".md") {
+      if (typeof selected !== "string" || !path__namespace.isAbsolute(selected) || !isReadingMarkdownPath(selected)) {
         throw new Error("Choose a local Markdown file through the host file menu.");
       }
       const target = await resolveReaderTarget(selected);
@@ -31882,7 +31899,7 @@ async function openInput(rawInput, cliPath) {
   if (typeof input.path !== "string" || !path__namespace.isAbsolute(input.path)) {
     throw new Error("Codex file input must contain an absolute path.");
   }
-  if (path__namespace.extname(input.path).toLowerCase() !== ".md") {
+  if (!isReadingMarkdownPath(input.path)) {
     throw new Error("Math Workspace opens Markdown source locations only.");
   }
   let canonicalPath;
