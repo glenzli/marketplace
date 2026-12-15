@@ -3,8 +3,8 @@
 const fs$b = require("node:fs/promises");
 const path$2 = require("node:path");
 const crypto$1 = require("node:crypto");
-const publication = require("./index-Bj19w5mr.js");
-const documentHistorySources = require("./document-history-sources-BK5_VrMn.js");
+const publication = require("./index-yDQBOMZA.js");
+const documentHistorySources = require("./document-history-sources-sOGP3IvL.js");
 const oetConverter = require("./oet-converter-BK6U8GSY.js");
 const process$1 = require("node:process");
 function _interopNamespaceDefault(e) {
@@ -9246,6 +9246,7 @@ function searchReaderDocuments(documents, pages, input, mode = "all", limit2 = 6
 const http = require("node:http");
 const { URL: URL$1 } = require("node:url");
 const { createHash, randomBytes } = require("node:crypto");
+const { gunzipSync } = require("node:zlib");
 const STATIC_CACHE_CONTROL = "no-cache";
 const API_CACHE_CONTROL = "no-store";
 const READER_CONTENT_SECURITY_POLICY = [
@@ -9535,6 +9536,10 @@ async function sendStaticFile(response, staticRoot, requestPath) {
     sendText(response, 404, "Manuscript panel assets use the bound Reader route.");
     return;
   }
+  if (/^mermaid(?:\/|$)/i.test(publication.toPosix(relativePath2))) {
+    sendText(response, 404, "Mermaid uses the isolated renderer route.");
+    return;
+  }
   const absolutePath = resolveWorkspacePath(staticRoot, relativePath2);
   if (!absolutePath || !await pathExists$1(absolutePath)) {
     sendText(response, 404, "Math Workspace asset not found.");
@@ -9556,6 +9561,25 @@ async function sendStaticFile(response, staticRoot, requestPath) {
     "content-type": mimeType(absolutePath),
     "content-length": body.length,
     "content-security-policy": policy
+  });
+  response.end(body);
+}
+async function sendMermaidFrame(request, response, staticRoot, archive) {
+  const file = path__namespace.join(staticRoot, "mermaid", "frame.html.gz");
+  if (!await pathExists$1(file)) {
+    sendText(response, 404, "The Mermaid renderer is unavailable.");
+    return;
+  }
+  const gzip = String(request.headers["accept-encoding"] || "").split(",").some((value) => value.trim() === "gzip");
+  const compressed = await fs__namespace.readFile(file);
+  const body = archive || gzip ? compressed : gunzipSync(compressed);
+  response.writeHead(200, {
+    "cache-control": STATIC_CACHE_CONTROL,
+    "content-type": archive ? "application/gzip" : "text/html; charset=utf-8",
+    "content-length": body.length,
+    "content-security-policy": FIGURE_CSP,
+    "x-content-type-options": "nosniff",
+    ...archive ? {} : { vary: "Accept-Encoding", ...gzip ? { "content-encoding": "gzip" } : {} }
   });
   response.end(body);
 }
@@ -9688,6 +9712,14 @@ data: ${JSON.stringify(value)}
   const server = http.createServer(async (request, response) => {
     try {
       const url2 = new URL$1(request.url || "/", "http://127.0.0.1");
+      if (url2.pathname === "/api/mermaid-frame") {
+        if (request.method !== "GET") {
+          sendText(response, 405, "The Mermaid renderer uses GET.");
+          return;
+        }
+        await sendMermaidFrame(request, response, staticRoot, url2.searchParams.get("format") === "gzip");
+        return;
+      }
       if (url2.pathname.startsWith("/api/lean-") || url2.pathname === "/api/publication" || url2.pathname.startsWith("/api/publication/") || url2.pathname === "/api/formula-runtime" || url2.pathname.startsWith("/api/reading/") || url2.pathname === "/api/create-page" || url2.pathname.startsWith("/api/create-page/") || url2.pathname === "/api/projects/recent/remove" || url2.pathname === "/api/revision-review" || url2.pathname === "/api/manuscript-relations" || url2.pathname === "/api/manuscript-relations-panel") {
         if (projectChanging) {
           sendText(response, 409, "The Reader is changing its bound project. Retry after it finishes.");

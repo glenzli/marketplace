@@ -12198,7 +12198,7 @@ class LeanReviewService {
     await Promise.all([...this.jobs.values()].map((active) => active.promise));
   }
 }
-const version = "0.15.0";
+const version = "0.16.0";
 const MAX_BYTES$1 = 200 * 1024 * 1024;
 function publicationZip(files, modes = /* @__PURE__ */ new Map()) {
   if (files.size > 1e4) throw new Error("The publication package exceeds 10,000 files.");
@@ -14596,7 +14596,7 @@ class PublicationService {
   }
   async withDocumentMilestones(result, profileId, buildId2) {
     try {
-      const { recordPublishedDocumentMilestones } = await Promise.resolve().then(() => require("./document-history-sources-BK5_VrMn.js"));
+      const { recordPublishedDocumentMilestones } = await Promise.resolve().then(() => require("./document-history-sources-sOGP3IvL.js"));
       await recordPublishedDocumentMilestones(this.store.root, profileId, buildId2);
     } catch (error2) {
       return { ...result, milestoneWarning: error2 instanceof Error ? error2.message : String(error2) };
